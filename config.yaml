@@ -27,3 +27,13 @@ thresholds:
   min_builtup_share: 0.10
   max_builtup_area_diff: 0.20
   spatial_block_m: 1000
+
+# Almaty Pleiades 2017 point cloud (OpenTopography OTDS.022021.32643.3), 6 km tiles.
+pleiades_almaty:
+  tile_url: https://opentopography.s3.sdsc.edu/dataspace/OTDS.022021.32643.3/pointcloud/{tile}.laz
+  # pilot areas, 2 x 2 km, UTM 43N: [xmin, ymin, xmax, ymax]
+  pilots:
+    centre:    {tile: "654000_4788000", bounds: [657000, 4788500, 659000, 4790500]}  # mid-rise, field buildings 1-10
+    southwest: {tile: "654000_4788000", bounds: [654500, 4788000, 656500, 4790000]}  # high-rise, field buildings 11-15
+    north:     {tile: "654000_4788000", bounds: [658000, 4792000, 660000, 4794000]}  # low-rise houses
+  dsm_resolution_m: 0.5
