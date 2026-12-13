@@ -1,5 +1,6 @@
 """City outlines and helpers to cut building data to a city."""
 import geopandas as gpd
+import pyogrio
 
 from cabh.config import load_config
 
@@ -11,7 +12,7 @@ def city_outline(city, cfg=None):
     return b.loc[b["city"] == city, "geometry"].reset_index(drop=True)
 
 
-def clip_buildings(paths, outline, height_col, utm_epsg):
+def clip_buildings(paths, outline, height_col, utm_epsg, keep=()):
     """Read building files, keep buildings whose centre is inside the city.
 
     Returns a GeoDataFrame in EPSG:4326 with columns: height, area_m2, source_file.
@@ -19,7 +20,10 @@ def clip_buildings(paths, outline, height_col, utm_epsg):
     """
     parts = []
     for p in paths:
-        g = gpd.read_file(p, bbox=tuple(outline.total_bounds), engine="pyogrio")
+        # the bbox filter must be in the file's own CRS (GlobalBuildingAtlas is EPSG:3857)
+        file_crs = pyogrio.read_info(p)["crs"]
+        bbox = tuple(outline.to_crs(file_crs).total_bounds)
+        g = gpd.read_file(p, bbox=bbox, engine="pyogrio")
         if g.empty:
             continue
         g = g.to_crs(4326)
@@ -32,5 +36,8 @@ def clip_buildings(paths, outline, height_col, utm_epsg):
     inside = g_utm.representative_point().within(outline.to_crs(utm_epsg).union_all())
     g = g[inside].copy()
     g["area_m2"] = g_utm.loc[inside].area
-    g = g.rename(columns={height_col: "height"})
-    return g[["height", "area_m2", "source_file", "geometry"]]
+    if height_col:
+        g = g.rename(columns={height_col: "height"})
+    else:
+        g["height"] = float("nan")
+    return g[["height", *keep, "area_m2", "source_file", "geometry"]]

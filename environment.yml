@@ -24,3 +24,4 @@ dependencies:
   - openeo
   - pytest
   - jupyterlab
+  - ijson
