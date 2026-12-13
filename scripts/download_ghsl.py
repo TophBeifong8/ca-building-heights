@@ -15,7 +15,7 @@ for tile in cfg["ghsl"]["anbh_tiles"]:
         f.extractall(out / "anbh", members=[n for n in f.namelist() if n.endswith(".tif")])
 
 ucdb = f"{base}/GHS_UCDB_GLOBE_R2024A/GHS_UCDB_GLOBE_R2024A/V1-2/GHS_UCDB_GLOBE_R2024A_V1_2.zip"
-z = download(ucdb, out / "ucdb_R2024A_V1_2.zip")
+z = download(ucdb, out / "GHS_UCDB_GLOBE_R2024A_V1_2.zip")
 with zipfile.ZipFile(z) as f:
     f.extractall(out / "ucdb")
 print("done:", out)

@@ -38,8 +38,11 @@ Raw data is not stored here. Some of it can't be shared again (GlobalBuildingAtl
 ```bash
 conda env create -f environment.yml
 conda activate cabh
+pip install -e .
 python scripts/download_ghsl.py
 python scripts/download_bishkek_reference.py
+python scripts/make_city_boundaries.py
+python scripts/prepare_bishkek_reference.py
 pytest
 ```
 
