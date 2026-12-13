@@ -1,0 +1,26 @@
+name: cabh
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - geopandas
+  - pyogrio
+  - pyarrow
+  - rasterio
+  - pyproj
+  - shapely>=2
+  - pdal
+  - python-pdal
+  - numpy
+  - pandas
+  - scikit-learn
+  - xgboost
+  - shap
+  - esda
+  - libpysal
+  - matplotlib
+  - pyyaml
+  - requests
+  - openeo
+  - pytest
+  - jupyterlab

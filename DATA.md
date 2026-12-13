@@ -1,0 +1,22 @@
+# Data sources
+
+| Data | What I use it for | Where | Licence |
+|---|---|---|---|
+| GlobalBuildingAtlas (Zhu et al., 2025) | product to check | Hugging Face `zhu-xlab/GBA.LoD1`, mediaTUM 10.14459/2025mp1782307 | heights and LoD1: CC BY-NC 4.0 |
+| 3D-GloBFP (Che et al., 2024) | product to check | Zenodo 10.5281/zenodo.11397014 | CC BY 4.0 |
+| GHS-BUILT-H ANBH 2018, R2023A (JRC) | product to check, common 100 m grid | jeodpp.jrc.ec.europa.eu | CC BY 4.0 |
+| GHS Urban Centre Database R2024A (JRC) | city boundaries | jeodpp.jrc.ec.europa.eu | CC BY 4.0 |
+| Pléiades point cloud, Almaty 2017 (Amey et al., 2021) | reference for Almaty | OpenTopography 10.5069/G9H41PMP | CC BY 4.0, non-commercial |
+| Bishkek building heights (Watson et al., 2022) | reference for Bishkek | Zenodo 10.5281/zenodo.6619130 | CC BY 4.0 |
+
+## Things to keep in mind
+
+- GlobalBuildingAtlas files are in EPSG:3857. Some files are labelled EPSG:4326 by mistake (see their README).
+- GHS-BUILT-H uses the Mollweide projection (ESRI:54009). Its tiles are 1000 × 1000 km.
+- The Pléiades point cloud has an "unknown" vertical datum in the OpenTopography metadata. This does not matter for building heights (surface minus ground from the same cloud), but it matters if I mix it with ICESat-2 or Copernicus DEM.
+- Copernicus DEM is a surface model (with buildings and trees) on the EGM2008 geoid. I don't use it as ground.
+
+## References
+
+- Amey, R. M. J. et al. (2021). Earth and Space Science, 8, e2021EA001664.
+- Watson, C. S. et al. (2022). Remote Sensing, 14(22), 5790.

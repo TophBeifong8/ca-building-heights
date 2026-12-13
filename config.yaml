@@ -1,0 +1,29 @@
+# Main settings for the project. Change things here, not in the code.
+
+data_dir: data
+
+# Each city: centre (lon, lat) and the UTM zone I use for metres.
+cities:
+  almaty:   {country: KZ, lon: 76.93, lat: 43.25, utm_epsg: 32643, reference: pleiades_2017}
+  astana:   {country: KZ, lon: 71.45, lat: 51.17, utm_epsg: 32642, reference: null}
+  tashkent: {country: UZ, lon: 69.27, lat: 41.31, utm_epsg: 32642, reference: null}
+  bishkek:  {country: KG, lon: 74.60, lat: 42.87, utm_epsg: 32643, reference: watson_2022_wv2}
+  dushanbe: {country: TJ, lon: 68.78, lat: 38.56, utm_epsg: 32642, reference: null}
+  ashgabat: {country: TM, lon: 58.38, lat: 37.95, utm_epsg: 32640, reference: null}
+
+crs:
+  storage: 4326
+  grid: "ESRI:54009"   # GHSL Mollweide, 100 m cells
+
+ghsl:
+  base_url: https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL
+  anbh_tiles: [R3_C24, R4_C24, R4_C25, R5_C24]
+
+thresholds:
+  min_building_area_m2: 50
+  footprint_inner_buffer_m: 2.0
+  min_valid_pixels: 0.8
+  match_iou: 0.5
+  min_builtup_share: 0.10
+  max_builtup_area_diff: 0.20
+  spatial_block_m: 1000

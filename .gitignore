@@ -1,0 +1,10 @@
+data
+*.laz
+*.las
+*.zip
+*.tif
+!figures/*.tif
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.env
