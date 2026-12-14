@@ -16,6 +16,15 @@ The three products:
 - **Bishkek**: published building heights from WorldView-2 (2019) by Watson et al. (2022).
 - **The other four cities**: there is no independent reference, so I only look at how much the three products agree with each other.
 
+Why these two references:
+
+- I found no open airborne lidar or official 3D city model for any of the six cities. These are the only open, building-level height data for the region I could find.
+- Both are much sharper than what the global products are made from (0.5–0.7 m stereo images), come from a different source, and are published with their methods (CC BY 4.0).
+- Both have field checks: about 1.7 m mean error on 11 buildings in Bishkek (Watson et al., 2022), and 15 buildings in Almaty measured by Amey et al. (2021), which I use to check my own Pléiades heights.
+- The dates are close to the products (2017 and 2019 vs 2018–2020). Older scenes (Pléiades 2013 for Bishkek, 2014 for Almaty) are left out.
+- OpenStreetMap heights are not used as a reference: few buildings have them, and GlobalBuildingAtlas itself uses OSM outlines, so it is not independent.
+- Known limits: the Almaty point cloud does not see small one-storey houses, so Almaty is used for mid- and high-rise buildings, and Bishkek for low-rise.
+
 I call the difference "product minus reference" a *discrepancy*, not an error, because the reference has its own error too.
 
 ## Project parts
