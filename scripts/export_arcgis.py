@@ -1,0 +1,84 @@
+"""Layers for ArcGIS Online, as zipped shapefiles in EPSG:4326 (data/export/arcgis/).
+
+Shapefile field names are at most 10 characters, so names are short:
+h_ref  reference height, m        h_gba  GlobalBuildingAtlas height, m
+h_glob 3D-GloBFP height, m        h_ghs  GHS-BUILT-H height, m
+d_gba  h_gba - h_ref              d_glob h_glob - h_ref
+d_gba_glob  h_gba - h_glob (grid)
+"""
+import zipfile
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+
+from cabh.config import load_config
+
+cfg = load_config()
+d = cfg["data_dir"]
+th = cfg["thresholds"]
+out = d / "export" / "arcgis"
+out.mkdir(parents=True, exist_ok=True)
+
+
+def save(g, name):
+    g = g.to_crs(4326)
+    folder = out / name
+    folder.mkdir(exist_ok=True)
+    g.to_file(folder / f"{name}.shp")
+    with zipfile.ZipFile(out / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for f in folder.iterdir():
+            z.write(f, f.name)
+    print(f"{name}: {len(g):,} features, {(out / f'{name}.zip').stat().st_size / 1e6:.1f} MB")
+
+
+# 1. city outlines
+b = gpd.read_parquet(d / "interim" / "city_boundaries.parquet")
+save(b[["city", "geometry"]], "city_outlines")
+
+# 2. 100 m grid, comparable cells, all six cities
+parts = []
+for city in cfg["cities"]:
+    c = gpd.read_parquet(d / "processed" / "grid" / f"{city}.parquet")
+    a1, a2 = c["gba_area"], c["globfp_area"]
+    ok = ((a1 / 1e4 >= th["min_builtup_share"]) & (a2 / 1e4 >= th["min_builtup_share"])
+          & ((a1 - a2).abs() / np.maximum(a1, a2) <= th["max_builtup_area_diff"])
+          & c["gba_height"].notna() & c["globfp_height"].notna() & (c["ghs_height"] > 0))
+    s = c[ok]
+    parts.append(gpd.GeoDataFrame({
+        "city": city, "h_gba": s["gba_height"].round(1), "h_glob": s["globfp_height"].round(1),
+        "h_ghs": s["ghs_height"].round(1), "d_gba_glob": (s["gba_height"] - s["globfp_height"]).round(1),
+        "n_gba": s["gba_count"], "n_glob": s["globfp_count"]}, geometry=s.geometry, crs=c.crs))
+save(gpd.GeoDataFrame(pd.concat(parts), crs=parts[0].crs), "grid100m_six_cities")
+
+# 3. Almaty pilot buildings (GBA outlines), heights from all sources
+p = gpd.read_parquet(d / "processed" / "almaty" / "pilot_buildings.parquet")
+p = p[p["ref_height"].notna() & ~p["low"]]
+g = p[p["product"] == "gba"].copy()
+gf = p[p["product"] == "globfp"]
+al = gpd.GeoDataFrame({"area": g["pilot"], "h_ref": g["ref_height"].round(1), "h_gba": g["height"].round(1),
+                       "d_gba": (g["height"] - g["ref_height"]).round(1)}, geometry=g.geometry, crs=g.crs)
+save(al, "almaty_buildings_gba")
+alf = gpd.GeoDataFrame({"area": gf["pilot"], "h_ref": gf["ref_height"].round(1), "h_glob": gf["height"].round(1),
+                        "d_glob": (gf["height"] - gf["ref_height"]).round(1)}, geometry=gf.geometry, crs=gf.crs)
+save(alf, "almaty_buildings_3dglobfp")
+
+# 4. Bishkek: reference buildings with matched product heights
+ref = gpd.read_parquet(d / "interim" / "reference" / "bishkek_wv2_2019.parquet")
+utm = cfg["cities"]["bishkek"]["utm_epsg"]
+geom = ref.geometry.to_crs(utm).simplify(0.5).to_crs(4326)   # reference outlines are very detailed; 0.5 m is enough for a map
+bk = gpd.GeoDataFrame({"h_ref": ref["height"].round(1)}, geometry=geom, crs=4326)
+for prod, col in [("gba", "h_gba"), ("globfp", "h_glob")]:
+    m = pd.read_parquet(d / "processed" / "bishkek" / f"matches_{prod}.parquet").set_index("ref_idx")
+    bk[col] = m["prod_height"].round(1).reindex(bk.index)
+bk["d_gba"] = (bk["h_gba"] - bk["h_ref"]).round(1)
+bk["d_glob"] = (bk["h_glob"] - bk["h_ref"]).round(1)
+save(bk, "bishkek_buildings_reference")
+
+# 5. Almaty field buildings (Amey et al. 2021)
+fb = gpd.read_parquet(d / "interim" / "reference" / "almaty_field_buildings.parquet").reset_index()
+t = pd.read_csv(d.parent / "results" / "almaty_field_check.csv").set_index("building")
+fb["h_field"] = fb["building"].map(t["field_height_base"]).round(1)
+fb["h_ref"] = fb["building"].map(t["ndsm_p90"]).round(1)
+save(fb[["building", "h_field", "h_ref", "gba_height", "globfp_height", "geometry"]]
+     .rename(columns={"gba_height": "h_gba", "globfp_height": "h_glob"}), "almaty_field_buildings")
