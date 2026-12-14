@@ -1,4 +1,8 @@
-"""Layers for ArcGIS Online, as zipped shapefiles in EPSG:4326 (data/export/arcgis/).
+"""Layers for ArcGIS Online in EPSG:4326 (data/export/arcgis/).
+
+Each layer is saved twice: as a zipped shapefile and as GeoJSON (geojson/).
+GeoJSON is one plain file, which is easier on a Mac (Safari unzips downloads).
+The grid GeoJSON is split by city to keep the files small.
 
 Shapefile field names are at most 10 characters, so names are short:
 h_ref  reference height, m        h_gba  GlobalBuildingAtlas height, m
@@ -29,6 +33,13 @@ def save(g, name):
     with zipfile.ZipFile(out / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for f in folder.iterdir():
             z.write(f, f.name)
+    gj = out / "geojson"
+    gj.mkdir(exist_ok=True)
+    if name == "grid100m_six_cities":
+        for city, part in g.groupby("city"):
+            part.to_file(gj / f"grid100m_{city}.geojson", driver="GeoJSON", COORDINATE_PRECISION=6)
+    else:
+        g.to_file(gj / f"{name}.geojson", driver="GeoJSON", COORDINATE_PRECISION=6)
     print(f"{name}: {len(g):,} features, {(out / f'{name}.zip').stat().st_size / 1e6:.1f} MB")
 
 
