@@ -31,6 +31,7 @@ python scripts/plot_almaty_bland_altman.py
 python scripts/make_grid.py
 python scripts/grid_agreement.py
 python scripts/plot_grid_agreement.py
+python scripts/plot_grid_maps.py
 
 # 6. what the discrepancy goes together with
 python scripts/build_features.py
