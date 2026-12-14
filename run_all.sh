@@ -36,5 +36,6 @@ python scripts/plot_grid_maps.py
 # 6. what the discrepancy goes together with
 python scripts/build_features.py
 python scripts/geoai.py
+python scripts/export_web_data.py   # small data files for web/index.html
 
 pytest -q
