@@ -17,3 +17,9 @@ def tile_id(lon, lat):
 def anbh_tile_url(base_url, tile):
     name = "GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_54009_100"
     return f"{base_url}/GHS_BUILT_H_GLOBE_R2023A/{name}/V1-0/tiles/{name}_V1_0_{tile}.zip"
+
+
+def builts_tile_url(base_url, tile):
+    """GHS-BUILT-S 2018 (built-up surface, m2 per 100 m cell), same tiles as ANBH."""
+    name = "GHS_BUILT_S_E2018_GLOBE_R2023A_54009_100"
+    return f"{base_url}/GHS_BUILT_S_GLOBE_R2023A/{name}/V1-0/tiles/{name}_V1_0_{tile}.zip"

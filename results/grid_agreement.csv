@@ -1,0 +1,22 @@
+city,pair,n,me,median,mae,spearman
+almaty,gba - globfp,14970,-8.97,-7.95,9.02,0.66
+almaty,gba - ghs,14970,-3.69,-3.18,4.05,0.66
+almaty,globfp - ghs,14970,5.28,4.53,6.48,0.51
+astana,gba - globfp,3890,-9.68,-8.55,10.37,0.78
+astana,gba - ghs,3890,0.52,-1.51,5.80,0.46
+astana,globfp - ghs,3890,10.20,7.72,10.98,0.44
+tashkent,gba - globfp,20902,-8.01,-7.44,8.06,0.54
+tashkent,gba - ghs,20902,-2.23,-2.24,2.74,0.64
+tashkent,globfp - ghs,20902,5.79,5.35,6.16,0.50
+bishkek,gba - globfp,7568,-8.27,-7.60,8.29,0.61
+bishkek,gba - ghs,7568,-4.17,-4.03,4.30,0.70
+bishkek,globfp - ghs,7568,4.10,3.49,4.55,0.57
+dushanbe,gba - globfp,8470,-9.50,-9.43,9.53,0.21
+dushanbe,gba - ghs,8470,-4.40,-4.08,4.58,0.31
+dushanbe,globfp - ghs,8470,5.11,5.01,5.78,0.02
+ashgabat,gba - globfp,4363,-6.38,-6.46,7.03,0.43
+ashgabat,gba - ghs,4363,-0.10,-1.54,3.45,0.46
+ashgabat,globfp - ghs,4363,6.28,5.38,6.84,0.04
+bishkek (vs WV2 reference),ghs - reference,2946,1.93,1.99,3.22,0.71
+bishkek (vs WV2 reference),gba - reference,2946,-2.52,-1.97,2.93,0.82
+bishkek (vs WV2 reference),globfp - reference,2936,6.87,6.32,7.13,0.68
