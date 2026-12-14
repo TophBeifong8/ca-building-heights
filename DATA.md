@@ -18,5 +18,4 @@
 
 ## References
 
-- Amey, R. M. J. et al. (2021). Earth and Space Science, 8, e2021EA001664.
-- Watson, C. S. et al. (2022). Remote Sensing, 14(22), 5790.
+Full list with links: [REFERENCES.md](REFERENCES.md).
