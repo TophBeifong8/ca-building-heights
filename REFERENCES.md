@@ -21,5 +21,5 @@
 
 - de Beurs, K., Hicks, D., & Bazarkulova, D. (2026). Investigating the influence of 3D urban morphology on land surface temperature in Central Asian cities. EGU General Assembly 2026, EGU26-10904. https://doi.org/10.5194/egusphere-egu26-10904
   This study links 3D city form with land surface temperature in nine Central Asian cities. I do not use its data or results. It is the reason I left the heat-island question out of this project and focus on how good the building heights themselves are.
-- Karaca, F., Olagunju, S. O., Sharipova, A., Serikkyzy, A., Satybaldiyeva, D., & Varol, H. A. (2026). Global flood vulnerability model: building-level assessment using multi-source remote sensing. *Remote Sensing*, 18(9), 1425. https://doi.org/10.3390/rs18091425
+- Olagunju, S. O., Sharipova, A., Serikkyzy, A., Satybaldiyeva, D., Varol, H. A., & Karaca, F. (2026). Global flood vulnerability model: building-level assessment using multi-source remote sensing. *Remote Sensing*, 18(9), 1425. https://doi.org/10.3390/rs18091425
   A flood vulnerability model that takes building heights from GlobalBuildingAtlas, with Astana among the training cities and an application in Kazakhstan. An example of these height products already being used as input for hazard work in the region.
