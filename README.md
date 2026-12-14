@@ -48,12 +48,13 @@ Raw data is not stored here. Some of it can't be shared again (GlobalBuildingAtl
 conda env create -f environment.yml
 conda activate cabh
 pip install -e .
-python scripts/download_ghsl.py
-python scripts/download_bishkek_reference.py
-python scripts/make_city_boundaries.py
-python scripts/prepare_bishkek_reference.py
-pytest
+./run_all.sh
 ```
+
+`run_all.sh` lists every step in order, from downloading the data to the final tables
+in `results/`. It downloads about 20 GB. All settings (cities, tiles, thresholds) are
+in `config.yaml`. Random parts (bootstrap, XGBoost) use a fixed seed, so the numbers
+come out the same each time.
 
 ## License
 

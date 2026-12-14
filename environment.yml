@@ -12,6 +12,7 @@ dependencies:
   - pdal
   - python-pdal
   - numpy
+  - scipy
   - pandas
   - scikit-learn
   - xgboost

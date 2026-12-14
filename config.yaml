@@ -37,3 +37,26 @@ pleiades_almaty:
     southwest: {tile: "654000_4788000", bounds: [654500, 4788000, 656500, 4790000]}  # high-rise, field buildings 11-15
     north:     {tile: "654000_4788000", bounds: [658000, 4792000, 660000, 4794000]}  # low-rise houses
   dsm_resolution_m: 0.5
+
+# Where the products come from (tile names per city).
+gba:
+  hf_base: https://huggingface.co/datasets/zhu-xlab
+  tiles:   # region/tile, as in the GlobalBuildingAtlas LoD1 index
+    almaty:   asiawest/e075_n45_e080_n40
+    astana:   asiawest/e070_n55_e075_n50
+    tashkent: asiawest/e065_n45_e070_n40
+    bishkek:  asiawest/e070_n45_e075_n40
+    dushanbe: asiawest/e065_n40_e070_n35
+    ashgabat: africa/e055_n40_e060_n35
+globfp:
+  # figshare file ids of the 3D-GloBFP v4 grid tiles (grid id in the comment)
+  figshare_files:
+    - 54094421  # 1868 Almaty
+    - 54094424  # 1872 Astana
+    - 54054482  # 1708 Tashkent
+    - 54054491  # 1710 Tashkent
+    - 54094400  # 1862 Bishkek
+    - 54052145  # 1686 Dushanbe
+    - 54052085  # 1687 Dushanbe
+    - 54052163  # 1647 Ashgabat
+copdem_tiles: [N43_00_E076_00, N42_00_E074_00]

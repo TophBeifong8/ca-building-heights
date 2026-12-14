@@ -10,23 +10,13 @@ import ijson
 from cabh.cities import city_outline, clip_buildings
 from cabh.config import load_config
 
-# which 5x5 degree tile each city is in (from representative/lod1.geojson)
-TILES = {
-    "almaty": "e075_n45_e080_n40",
-    "astana": "e070_n55_e075_n50",
-    "tashkent": "e065_n45_e070_n40",
-    "bishkek": "e070_n45_e075_n40",
-    "dushanbe": "e065_n40_e070_n35",
-    "ashgabat": "e055_n40_e060_n35",
-}
-
 cfg = load_config()
 raw = cfg["data_dir"] / "raw" / "gba"
 out_dir = cfg["data_dir"] / "interim" / "gba"
 out_dir.mkdir(parents=True, exist_ok=True)
 
 for name, c in cfg["cities"].items():
-    tile = TILES[name]
+    tile = cfg["gba"]["tiles"][name].split("/")[1]   # 5x5 degree tile of the city
     paths = [raw / "Polygon" / f"{tile}.geojson", raw / "ODbLPolygon" / f"{tile}.geojson"]
     g = clip_buildings(paths, city_outline(name, cfg), None, c["utm_epsg"],
                        keep=("source", "id", "region"))
