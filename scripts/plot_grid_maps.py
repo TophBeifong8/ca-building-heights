@@ -1,6 +1,7 @@
 """Maps on the 100 m grid.
 
-1. Six cities: GlobalBuildingAtlas minus 3D-GloBFP in comparable cells.
+1. Six cities, one map per product pair (GBA - 3D-GloBFP, GBA - GHS-BUILT-H,
+   3D-GloBFP - GHS-BUILT-H), on the same comparable cells as grid_agreement.py.
 2. Bishkek: each product minus the WorldView-2 reference.
 Blue = product lower, red = product higher, grey = about the same.
 Beige cells have buildings but are not comparable (the products see
@@ -27,7 +28,7 @@ def comparable(c):
     a1, a2 = c["gba_area"], c["globfp_area"]
     return ((a1 / CELL_AREA >= th["min_builtup_share"]) & (a2 / CELL_AREA >= th["min_builtup_share"])
             & ((a1 - a2).abs() / np.maximum(a1, a2) <= th["max_builtup_area_diff"])
-            & c["gba_height"].notna() & c["globfp_height"].notna())
+            & c["gba_height"].notna() & c["globfp_height"].notna() & (c["ghs_height"] > 0))
 
 
 def scalebar(ax, km=5):
@@ -38,27 +39,51 @@ def scalebar(ax, km=5):
     ax.text(x + km * 500, y + 0.02 * (y1 - y0), f"{km} km", ha="center", fontsize=8, color="#333333")
 
 
-# 1. six cities
-norm = TwoSlopeNorm(vmin=-20, vcenter=0, vmax=20)
-fig, axes = plt.subplots(2, 3, figsize=(13, 9), constrained_layout=True)
-for ax, city in zip(axes.ravel(), cfg["cities"]):
-    c = gpd.read_parquet(d / "processed" / "grid" / f"{city}.parquet")
-    utm = cfg["cities"][city]["utm_epsg"]
-    c = c.to_crs(utm)
-    ok = comparable(c)
-    c[(c["gba_area"] > 0) & ~ok].plot(ax=ax, color=NOT_COMPARABLE, linewidth=0)
-    s = c[ok].copy()
-    s["diff"] = s["gba_height"] - s["globfp_height"]
-    s.plot(ax=ax, column="diff", cmap=CMAP, norm=norm, linewidth=0)
-    ax.set_title(f"{city.capitalize()}   median {s['diff'].median():+.1f} m", fontsize=11)
-    ax.set_axis_off()
-    scalebar(ax)
-sm = plt.cm.ScalarMappable(cmap=CMAP, norm=norm)
-cb = fig.colorbar(sm, ax=axes, shrink=0.5, orientation="horizontal", pad=0.02, extend="both")
-cb.set_label("GlobalBuildingAtlas minus 3D-GloBFP, m  (blue: GBA lower, red: GBA higher; beige: not comparable)")
-fig.suptitle("Where the two building-level products disagree, 100 m cells", fontsize=13)
-fig.savefig(figs / "map_grid_gba_minus_globfp.png", dpi=200)
-plt.close(fig)
+def north_arrow(ax, x=0.93):
+    ax.annotate("N", xy=(x, 0.95), xytext=(x, 0.83), xycoords="axes fraction",
+                ha="center", va="center", fontsize=9, color="#333333",
+                arrowprops=dict(arrowstyle="-|>", color="#333333", lw=1.2))
+
+
+NAMES = {"gba": "GlobalBuildingAtlas", "globfp": "3D-GloBFP", "ghs": "GHS-BUILT-H"}
+SHORT = {"gba": "GBA", "globfp": "3D-GloBFP", "ghs": "GHS-BUILT-H"}
+SOURCE = ("Data: GlobalBuildingAtlas (CC BY-NC 4.0), 3D-GloBFP, GHS-BUILT-H 2018, GHS-UCDB R2024A city outlines. "
+          "Map: Gaukhar Tashibayeva")
+outlines = gpd.read_parquet(d / "interim" / "city_boundaries.parquet")
+
+
+# 1. six cities, one map per pair
+def six_city_map(a, b, fname):
+    norm = TwoSlopeNorm(vmin=-20, vcenter=0, vmax=20)
+    fig, axes = plt.subplots(2, 3, figsize=(13, 9.4), constrained_layout=True)
+    for ax, city in zip(axes.ravel(), cfg["cities"]):
+        c = gpd.read_parquet(d / "processed" / "grid" / f"{city}.parquet")
+        utm = cfg["cities"][city]["utm_epsg"]
+        c = c.to_crs(utm)
+        ok = comparable(c)
+        c[(c["gba_area"] > 0) & ~ok].plot(ax=ax, color=NOT_COMPARABLE, linewidth=0)
+        s = c[ok].copy()
+        s["diff"] = s[f"{a}_height"] - s[f"{b}_height"]
+        s.plot(ax=ax, column="diff", cmap=CMAP, norm=norm, linewidth=0)
+        outlines[outlines["city"] == city].to_crs(utm).boundary.plot(ax=ax, color="#555555", lw=0.6)
+        ax.set_title(f"{city.capitalize()}   median {s['diff'].median():+.1f} m", fontsize=11)
+        ax.set_axis_off()
+        scalebar(ax)
+        north_arrow(ax)
+    sm = plt.cm.ScalarMappable(cmap=CMAP, norm=norm)
+    cb = fig.colorbar(sm, ax=axes, shrink=0.5, orientation="horizontal", pad=0.02, extend="both")
+    cb.set_label(f"{NAMES[a]} minus {NAMES[b]}, m  (blue: {SHORT[a]} lower, red: {SHORT[a]} higher; "
+                 "beige: not comparable)")
+    fig.suptitle(f"{SHORT[a]} vs {SHORT[b]}: building height difference in 100 m cells", fontsize=13)
+    fig.get_layout_engine().set(rect=(0, 0.03, 1, 0.97))
+    fig.text(0.5, 0.008, SOURCE, ha="center", fontsize=7, color="#666666")
+    fig.savefig(figs / fname, dpi=200)
+    plt.close(fig)
+
+
+six_city_map("gba", "globfp", "map_grid_gba_minus_globfp.png")
+six_city_map("gba", "ghs", "map_grid_gba_minus_ghs.png")
+six_city_map("globfp", "ghs", "map_grid_globfp_minus_ghs.png")
 
 # 2. Bishkek against the reference
 city = "bishkek"
@@ -81,9 +106,13 @@ for ax, (col, title) in zip(axes, [("gba_height", "GlobalBuildingAtlas"), ("ghs_
     ax.set_title(f"{title}   median {s['diff'].median():+.1f} m", fontsize=11)
     ax.set_axis_off()
     scalebar(ax, 2)
+    north_arrow(ax, 0.06)
 sm = plt.cm.ScalarMappable(cmap=CMAP, norm=norm)
 cb = fig.colorbar(sm, ax=axes, shrink=0.5, orientation="horizontal", pad=0.03, extend="both")
 cb.set_label("product minus WorldView-2 2019 reference, m  (blue: lower, red: higher)")
 fig.suptitle("Bishkek, 100 m cells, three products against the reference", fontsize=13)
+fig.get_layout_engine().set(rect=(0, 0.05, 1, 0.95))
+fig.text(0.5, 0.012, "Reference: WorldView-2 building heights, Watson et al. (2022), CC BY 4.0. " + SOURCE,
+         ha="center", fontsize=7, color="#666666")
 fig.savefig(figs / "map_bishkek_vs_reference.png", dpi=200)
 print("done")
