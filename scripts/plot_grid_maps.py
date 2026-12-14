@@ -32,15 +32,27 @@ def comparable(c):
 
 
 def scalebar(ax, km=5):
+    """Add empty space under the city and put the scale bar there."""
     x0, x1 = ax.get_xlim()
     y0, y1 = ax.get_ylim()
-    x, y = x0 + 0.05 * (x1 - x0), y0 + 0.05 * (y1 - y0)
+    pad = 0.08 * (y1 - y0)
+    ax.set_ylim(y0 - pad, y1)
+    x, y = x0 + 0.02 * (x1 - x0), y0 - 0.7 * pad
     ax.plot([x, x + km * 1000], [y, y], color="#333333", lw=2)
-    ax.text(x + km * 500, y + 0.02 * (y1 - y0), f"{km} km", ha="center", fontsize=8, color="#333333")
+    ax.text(x + km * 500, y + 0.25 * pad, f"{km} km", ha="center", fontsize=8, color="#333333")
 
 
-def north_arrow(ax, x=0.93):
-    ax.annotate("N", xy=(x, 0.95), xytext=(x, 0.83), xycoords="axes fraction",
+def north_arrow(ax, side="right"):
+    """Add empty space beside the city and put the arrow there, so it never touches the map."""
+    x0, x1 = ax.get_xlim()
+    pad = 0.12 * (x1 - x0)
+    if side == "right":
+        ax.set_xlim(x0, x1 + pad)
+        x = 1 - 0.5 * pad / (x1 - x0 + pad)
+    else:
+        ax.set_xlim(x0 - pad, x1)
+        x = 0.5 * pad / (x1 - x0 + pad)
+    ax.annotate("N", xy=(x, 0.97), xytext=(x, 0.85), xycoords="axes fraction",
                 ha="center", va="center", fontsize=9, color="#333333",
                 arrowprops=dict(arrowstyle="-|>", color="#333333", lw=1.2))
 
@@ -106,7 +118,7 @@ for ax, (col, title) in zip(axes, [("gba_height", "GlobalBuildingAtlas"), ("ghs_
     ax.set_title(f"{title}   median {s['diff'].median():+.1f} m", fontsize=11)
     ax.set_axis_off()
     scalebar(ax, 2)
-    north_arrow(ax, 0.06)
+    north_arrow(ax, "left")
 sm = plt.cm.ScalarMappable(cmap=CMAP, norm=norm)
 cb = fig.colorbar(sm, ax=axes, shrink=0.5, orientation="horizontal", pad=0.03, extend="both")
 cb.set_label("product minus WorldView-2 2019 reference, m  (blue: lower, red: higher)")
