@@ -86,6 +86,13 @@ bk["d_gba"] = (bk["h_gba"] - bk["h_ref"]).round(1)
 bk["d_glob"] = (bk["h_glob"] - bk["h_ref"]).round(1)
 save(bk, "bishkek_buildings_reference")
 
+# smaller piece for a 3D scene: 2 x 2 km in central Bishkek (same box as the web map)
+from shapely.geometry import box
+utm = cfg["cities"]["bishkek"]["utm_epsg"]
+c = gpd.GeoSeries.from_xy([74.595], [42.873], crs=4326).to_crs(utm).iloc[0]
+centre = gpd.GeoSeries([box(c.x - 1000, c.y - 1000, c.x + 1000, c.y + 1000)], crs=utm).to_crs(4326).iloc[0]
+save(bk[bk.to_crs(4326).geometry.within(centre)], "bishkek_buildings_centre")
+
 # 5. Almaty field buildings (Amey et al. 2021)
 fb = gpd.read_parquet(d / "interim" / "reference" / "almaty_field_buildings.parquet").reset_index()
 t = pd.read_csv(d.parent / "results" / "almaty_field_check.csv").set_index("building")
