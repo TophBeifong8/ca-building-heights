@@ -43,7 +43,7 @@ Negative means the product is lower. Tables are in `results/`, figures in `resul
 
 I compared the Pléiades heights with 15 buildings measured in the field by Amey et al. (2021).
 The median difference is +0.9 m and the mean absolute difference is 3.7 m. The two tallest
-towers (about 100 m in the field) come out at 98 and 92 m. So the point cloud works for
+towers (about 100 m in the field) come out at about 100 and 93 m. So the point cloud works for
 mid- and high-rise buildings. Small one-storey houses are a different story: about 30% of
 footprints in the pilot areas show almost no height in the point cloud, so they are flagged
 and left out in Almaty.
