@@ -9,6 +9,7 @@ h_ref  reference height, m        h_gba  GlobalBuildingAtlas height, m
 h_glob 3D-GloBFP height, m        h_ghs  GHS-BUILT-H height, m
 d_gba  h_gba - h_ref              d_glob h_glob - h_ref
 d_gba_glob  h_gba - h_glob (grid)
+c_gba, c_glob  the same differences in 5 classes (Bishkek centre only)
 """
 import zipfile
 
@@ -85,6 +86,18 @@ for prod, col in [("gba", "h_gba"), ("globfp", "h_glob")]:
 bk["d_gba"] = (bk["h_gba"] - bk["h_ref"]).round(1)
 bk["d_glob"] = (bk["h_glob"] - bk["h_ref"]).round(1)
 save(bk, "bishkek_buildings_reference")
+
+# Classes for maps that can only colour by category (ArcGIS Scene Viewer):
+# product minus reference, 5 classes, plus "not matched"
+def diff_class(d):
+    bins = [-np.inf, -10, -3, 3, 10, np.inf]
+    labels = ["1 lower by 10+ m", "2 lower by 3-10 m", "3 within 3 m", "4 higher by 3-10 m", "5 higher by 10+ m"]
+    c = pd.cut(d, bins, labels=labels).astype(object)
+    return c.where(d.notna(), "6 not matched")
+
+
+bk["c_gba"] = diff_class(bk["d_gba"])
+bk["c_glob"] = diff_class(bk["d_glob"])
 
 # smaller piece for a 3D scene: 2 x 2 km in central Bishkek (same box as the web map)
 from shapely.geometry import box
