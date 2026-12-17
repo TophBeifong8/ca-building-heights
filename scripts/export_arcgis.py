@@ -113,3 +113,15 @@ fb["h_field"] = fb["building"].map(t["field_height_base"]).round(1)
 fb["h_ref"] = fb["building"].map(t["ndsm_p90"]).round(1)
 save(fb[["building", "h_field", "h_ref", "gba_height", "globfp_height", "geometry"]]
      .rename(columns={"gba_height": "h_gba", "globfp_height": "h_glob"}), "almaty_field_buildings")
+
+# 6. Almaty 3D scene: centre and southwest pilot areas, one layer per product.
+# Each product has its own outlines, so the reference height is taken inside each outline.
+# Footprints where the point cloud shows almost no height (small houses) are kept as "6 not checked".
+p = gpd.read_parquet(d / "processed" / "almaty" / "pilot_buildings.parquet")
+p = p[p["pilot"].isin(["centre", "southwest"]) & p["ref_height"].notna()]
+for prod, name in [("gba", "almaty_scene_gba"), ("globfp", "almaty_scene_3dglobfp")]:
+    s = p[p["product"] == prod]
+    diff = (s["height"] - s["ref_height"]).where(~s["low"])
+    c = diff_class(diff).where(~s["low"], "6 not checked")
+    save(gpd.GeoDataFrame({"area": s["pilot"], "h_ref": s["ref_height"].round(1), "h_prod": s["height"].round(1),
+                           "diff": diff.round(1), "c_diff": c}, geometry=s.geometry, crs=s.crs), name)
