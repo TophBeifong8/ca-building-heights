@@ -10,6 +10,12 @@ h_glob 3D-GloBFP height, m        h_ghs  GHS-BUILT-H height, m
 d_gba  h_gba - h_ref              d_glob h_glob - h_ref
 d_gba_glob  h_gba - h_glob (grid)
 c_gba, c_glob  the same differences in 5 classes (Bishkek centre only)
+c_diff  the same classes in the Almaty scene layers
+
+Colours used for the classes in the ArcGIS scenes:
+1 lower by 10+ m   #1e60b0      4 higher by 3-10 m  #ed55a6
+2 lower by 3-10 m  #149ece      5 higher by 10+ m   #f71115
+3 within 3 m       #ffffff      6 not matched / not checked  #a8a8a8
 """
 import zipfile
 
