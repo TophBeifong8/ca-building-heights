@@ -18,6 +18,7 @@ python scripts/prepare_bishkek_reference.py
 
 # 3. Bishkek: building by building against WorldView-2
 python scripts/bishkek_benchmark.py
+python scripts/bishkek_sensitivity.py
 python scripts/plot_bishkek_bland_altman.py
 
 # 4. Almaty: point cloud -> heights, field check, comparison

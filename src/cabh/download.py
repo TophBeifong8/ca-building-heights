@@ -10,7 +10,8 @@ def download(url, dest, md5=None, chunk=1 << 20):
     dest.parent.mkdir(parents=True, exist_ok=True)
     if not dest.exists():
         tmp = dest.with_suffix(dest.suffix + ".part")
-        with requests.get(url, stream=True, timeout=60) as r:
+        # Zenodo refuses the default python-requests name, so send our own
+        with requests.get(url, stream=True, timeout=60, headers={"User-Agent": "cabh/0.1"}) as r:
             r.raise_for_status()
             with open(tmp, "wb") as f:
                 for block in r.iter_content(chunk):

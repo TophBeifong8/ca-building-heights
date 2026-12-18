@@ -1,0 +1,41 @@
+product,check,height_class,n,me,median
+gba,as in README: classes by reference height,all,11539,-2.25,-1.70
+gba,as in README: classes by reference height,<6 m,6306,-0.68,-0.74
+gba,as in README: classes by reference height,6-15 m,4527,-3.34,-3.29
+gba,as in README: classes by reference height,15-30 m,604,-7.73,-7.37
+gba,as in README: classes by reference height,>30 m,102,-17.94,-16.83
+gba,classes by mean of both heights,all,11539,-2.25,-1.70
+gba,classes by mean of both heights,<6 m,7774,-1.19,-1.12
+gba,classes by mean of both heights,6-15 m,3468,-3.82,-3.82
+gba,classes by mean of both heights,15-30 m,282,-11.21,-10.39
+gba,classes by mean of both heights,>30 m,15,-19.25,-16.50
+gba,only high-confidence reference buildings,all,7156,-2.73,-2.20
+gba,only high-confidence reference buildings,<6 m,3035,-0.63,-0.68
+gba,only high-confidence reference buildings,6-15 m,3444,-3.37,-3.33
+gba,only high-confidence reference buildings,15-30 m,587,-7.66,-7.35
+gba,only high-confidence reference buildings,>30 m,90,-17.30,-16.83
+gba,"softer matching, IoU >= 0.3",all,16711,-1.99,-1.47
+gba,"softer matching, IoU >= 0.3",<6 m,9938,-0.59,-0.63
+gba,"softer matching, IoU >= 0.3",6-15 m,5928,-3.29,-3.25
+gba,"softer matching, IoU >= 0.3",15-30 m,719,-7.88,-7.47
+gba,"softer matching, IoU >= 0.3",>30 m,126,-17.88,-16.87
+globfp,as in README: classes by reference height,all,11689,6.16,5.64
+globfp,as in README: classes by reference height,<6 m,6957,6.75,6.12
+globfp,as in README: classes by reference height,6-15 m,4298,5.32,4.64
+globfp,as in README: classes by reference height,15-30 m,417,5.49,4.54
+globfp,as in README: classes by reference height,>30 m,17,-8.27,-1.72
+globfp,classes by mean of both heights,all,11689,6.16,5.64
+globfp,classes by mean of both heights,<6 m,1275,2.94,3.09
+globfp,classes by mean of both heights,6-15 m,9388,6.25,5.99
+globfp,classes by mean of both heights,15-30 m,994,9.11,8.60
+globfp,classes by mean of both heights,>30 m,32,15.95,13.08
+globfp,only high-confidence reference buildings,all,7099,5.96,5.45
+globfp,only high-confidence reference buildings,<6 m,3378,6.64,6.01
+globfp,only high-confidence reference buildings,6-15 m,3298,5.39,4.72
+globfp,only high-confidence reference buildings,15-30 m,409,5.25,4.56
+globfp,only high-confidence reference buildings,>30 m,14,-2.72,-1.70
+globfp,"softer matching, IoU >= 0.3",all,16913,6.35,5.77
+globfp,"softer matching, IoU >= 0.3",<6 m,10466,6.85,6.17
+globfp,"softer matching, IoU >= 0.3",6-15 m,5812,5.64,4.87
+globfp,"softer matching, IoU >= 0.3",15-30 m,582,5.19,4.57
+globfp,"softer matching, IoU >= 0.3",>30 m,53,-1.27,-0.73

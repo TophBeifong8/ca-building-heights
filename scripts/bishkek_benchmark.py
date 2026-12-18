@@ -36,7 +36,7 @@ res = cfg["data_dir"].parent / "results"
 res.mkdir(exist_ok=True)
 
 # area covered by the reference image
-wv2_all = gpd.read_file(d / "raw" / "watson2022" / "ex" / "wv2_buildings_all.shp").to_crs(utm)
+wv2_all = gpd.read_file(next((d / "raw" / "watson2022").rglob("wv2_buildings_all.shp"))).to_crs(utm)
 cover = wv2_all.union_all().convex_hull.intersection(city_outline(CITY, cfg).to_crs(utm).union_all())
 print(f"reference area: {cover.area / 1e6:.1f} km2")
 
@@ -77,6 +77,7 @@ for name, prod in products.items():
     ref_s = moved(ref, dx, dy)
     m = match_buildings(ref_s, prod, utm, min_iou=th["match_iou"])
     soft = match_buildings(ref_s, prod, utm, min_iou=0.3)
+    soft.to_parquet(out / f"matches_soft_{name}.parquet")   # for bishkek_sensitivity.py
     rates.append({
         "product": name,
         "shift_dx_m": dx,

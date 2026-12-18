@@ -95,6 +95,18 @@ The pattern is the same in both cities, even though the references are very diff
   and by 9–13 m for mid-rise buildings in Almaty. Even one-storey houses get about +6 m.
   The 17 tall buildings in Bishkek are the exception, too few to say much.
 
+I checked whether the Bishkek numbers change with the choices behind them
+(`scripts/bishkek_sensitivity.py`, `results/bishkek_sensitivity.csv`):
+
+- Softer matching (IoU ≥ 0.3, 16.7–16.9 thousand buildings instead of 11.5–11.7 thousand)
+  and keeping only reference buildings with high detection confidence (top half) change
+  the mean differences by less than 0.7 m in every class with 90 or more buildings.
+- If the height classes are set by the mean of both heights instead of the reference
+  height, the GlobalBuildingAtlas pattern stays (from −1.2 m for low to −11 m at 15–30 m).
+  For 3D-GloBFP the overall +6 m stays, but its change with height flips: from +3 m for low
+  to +9 m at 15–30 m. So for 3D-GloBFP I only trust the overall offset, not how it changes
+  with height.
+
 ![Bishkek, single buildings](results/figures/bishkek_bland_altman.png)
 ![Almaty, single buildings](results/figures/almaty_bland_altman.png)
 
@@ -151,8 +163,8 @@ matter most.
 - Only about 41% of the Bishkek reference buildings could be matched, so harder cases
   (joined or complex buildings) are mostly left out.
 - Height classes are set by the reference height. When the reference has its own error,
-  this can make the trend with height look a bit stronger than it is. The Bland-Altman
-  plots, which use the mean of both heights, show the same pattern.
+  this can bend the trend with height. In Bishkek the GlobalBuildingAtlas trend holds with
+  other classes, the 3D-GloBFP trend does not (see part 2).
 - Few buildings are over 30 m: 79–126 per product in Almaty, 102 for GlobalBuildingAtlas in Bishkek, and only 17 for
   3D-GloBFP in Bishkek.
 
