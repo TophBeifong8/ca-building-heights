@@ -1,6 +1,5 @@
 """Bland-Altman plots for Bishkek: difference against mean height, one panel per product."""
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 
 from cabh.config import load_config

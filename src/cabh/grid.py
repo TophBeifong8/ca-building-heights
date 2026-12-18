@@ -1,6 +1,4 @@
 """Put buildings on the GHSL 100 m grid (Mollweide, equal area)."""
-from pathlib import Path
-
 import geopandas as gpd
 import numpy as np
 import pandas as pd
@@ -47,9 +45,9 @@ def city_cells(outline, tif_paths, value_name):
 def buildings_to_cells(buildings, cells, prefix):
     """Built-up area, building count and area-weighted height per cell.
 
-    Footprints are cut by the cell edges, so a big building split over two
-    cells counts in both with its own part of the area. Height is weighted by
-    that area, like the GHSL 'average net building height'.
+    Footprints are cut by the cell edges. Height is weighted by footprint area.
+    GHS-BUILT-H divides by its own built-up surface instead, so the two are
+    close but not the same quantity.
     """
     b = buildings[["height", "geometry"]].to_crs(GRID_CRS)
     b = b[b.geometry.is_valid & ~b.geometry.is_empty]

@@ -1,7 +1,4 @@
-"""Simple description of each building and its surroundings, for the GeoAI part.
-
-None of these use the product's height, the reference height, or the city name.
-"""
+"""Building and neighbourhood features for the GeoAI part. No heights, no city name."""
 import numpy as np
 import pandas as pd
 import rasterio
@@ -26,24 +23,29 @@ def shape_features(g):
 
 
 def neighbourhood_features(g, all_buildings, radius=100.0):
-    """How dense the surroundings are, using all buildings of the same product.
+    """Density around each building, from all buildings of the same product.
 
-    g and all_buildings in the same metric CRS.
+    builtup_share_100m: footprint area inside a 100 m circle around the
+    building's centre, divided by the circle area. g and all_buildings in metres.
     """
     pts = all_buildings.geometry.centroid
-    areas = all_buildings.geometry.area.values
     tree = shapely.STRtree(pts.values)
-    c = g.geometry.centroid
-    count, share, nn = [], [], []
-    circle = np.pi * radius ** 2
-    for p in c.values:
-        idx = tree.query(p.buffer(radius), predicate="contains")
-        d = shapely.distance(p, pts.values[idx])
-        others = d > 0.5                                     # drop the building itself
+    c = g.geometry.centroid.values
+    circles = shapely.buffer(c, radius)
+    count, nn = [], []
+    for p, circ in zip(c, circles):
+        idx = tree.query(circ, predicate="contains")
+        dist = shapely.distance(p, pts.values[idx])
+        others = dist > 0.5                                  # not the building itself
         count.append(int(others.sum()))
-        share.append(areas[idx].sum() / circle)
-        nn.append(d[others].min() if others.any() else radius)
-    return pd.DataFrame({"n_neighbours_100m": count, "builtup_share_100m": share, "nn_dist": nn}, index=g.index)
+        nn.append(dist[others].min() if others.any() else radius)
+
+    polys = shapely.STRtree(all_buildings.geometry.values)
+    ci, bi = polys.query(circles, predicate="intersects")
+    inter = shapely.area(shapely.intersection(circles[ci], all_buildings.geometry.values[bi]))
+    share = pd.Series(inter).groupby(ci).sum().reindex(range(len(c)), fill_value=0) / (np.pi * radius ** 2)
+    return pd.DataFrame({"n_neighbours_100m": count, "builtup_share_100m": share.values, "nn_dist": nn},
+                        index=g.index)
 
 
 def terrain_slope(g, dem_paths, smooth_m=270.0):

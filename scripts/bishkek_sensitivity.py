@@ -1,15 +1,10 @@
-"""Bishkek: do the main numbers hold if I change the choices behind them?
+"""Bishkek: do the numbers change with the choices behind them?
 
-Three checks, all on the same buildings as bishkek_benchmark.py:
-1. Height classes by the mean of product and reference height, not by the
-   reference alone. Classes set by the reference can make the trend with
-   height look stronger than it is, because the reference has errors too.
-2. Only reference buildings with high detection confidence (top half).
-3. Softer matching (IoU >= 0.3 instead of 0.5), which keeps more of the
-   joined and complex buildings that the strict matching leaves out.
+1. Height classes by the mean of both heights instead of the reference height.
+2. Only reference buildings with detection confidence above the median.
+3. Softer matching, IoU >= 0.3.
 
-Needs the matches_*.parquet files written by bishkek_benchmark.py.
-Writes results/bishkek_sensitivity.csv
+Needs bishkek_benchmark.py. Writes results/bishkek_sensitivity.csv
 """
 import geopandas as gpd
 import numpy as np

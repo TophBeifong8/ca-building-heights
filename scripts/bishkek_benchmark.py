@@ -1,17 +1,12 @@
-"""Bishkek: compare GlobalBuildingAtlas and 3D-GloBFP with the WorldView-2 2019 reference.
+"""Bishkek: GlobalBuildingAtlas and 3D-GloBFP against the WorldView-2 2019 reference.
 
-Steps:
-1. Work only inside the area the reference covers (hull of all WV2 detections,
-   cut to the city outline).
-2. The reference outlines sit about 3 m off the product outlines (same direction
-   for both products, so most likely image registration or roof lean in the
-   WorldView-2 scene). We find that shift from loose matches (IoU >= 0.3) and
-   move the reference by it before the real matching.
-3. Match buildings one-to-one by footprint overlap (IoU >= 0.5).
-4. Discrepancy = product height - reference height, overall and by height class.
-5. Matching rates both ways, and a check with a softer IoU (0.3).
+1. Keep only the area the reference covers.
+2. The reference outlines are about 3 m off both products. Find the median
+   shift from loose matches (IoU >= 0.3) and move the reference by it.
+3. Match buildings one-to-one (IoU >= 0.5).
+4. Discrepancy = product - reference, overall and by height class.
 
-Writes data/processed/bishkek/matches_<product>.parquet and results/bishkek_*.csv
+Writes data/processed/bishkek/matches_*.parquet and results/bishkek_*.csv
 """
 import geopandas as gpd
 import numpy as np

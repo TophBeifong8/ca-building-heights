@@ -1,13 +1,8 @@
-"""How much do the three products agree on the 100 m grid, city by city?
+"""Agreement of the three products on the 100 m grid, per city.
 
-Heights are only compared in cells where the products see about the same
-amount of building: GlobalBuildingAtlas and 3D-GloBFP both cover at least 10%
-of the cell with buildings, and their built-up areas differ by at most 20%.
-GHS-BUILT-H must have a height there too. All three are compared on exactly
-the same cells.
-
-In Bishkek the WorldView-2 reference is also put on the grid (inside the area
-it covers) as a check of GHS-BUILT-H against independent data.
+Comparable cells: GlobalBuildingAtlas and 3D-GloBFP both cover >= 10% of the
+cell, their built-up areas differ by <= 20%, and GHS-BUILT-H has a height.
+In Bishkek the WorldView-2 reference is also put on the grid.
 """
 import geopandas as gpd
 import numpy as np

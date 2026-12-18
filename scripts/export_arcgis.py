@@ -1,8 +1,6 @@
 """Layers for ArcGIS Online in EPSG:4326 (data/export/arcgis/).
 
-Each layer is saved twice: as a zipped shapefile and as GeoJSON (geojson/).
-GeoJSON is one plain file, which is easier on a Mac (Safari unzips downloads).
-The grid GeoJSON is split by city to keep the files small.
+Each layer is saved as a zipped shapefile and as GeoJSON (grid split by city).
 
 Shapefile field names are at most 10 characters, so names are short:
 h_ref  reference height, m        h_gba  GlobalBuildingAtlas height, m
@@ -115,9 +113,9 @@ save(bk[bk.to_crs(4326).geometry.within(centre)], "bishkek_buildings_centre")
 # 5. Almaty field buildings (Amey et al. 2021)
 fb = gpd.read_parquet(d / "interim" / "reference" / "almaty_field_buildings.parquet").reset_index()
 t = pd.read_csv(d.parent / "results" / "almaty_field_check.csv").set_index("building")
-fb["h_field"] = fb["building"].map(t["field_height_base"]).round(1)
-fb["h_ref"] = fb["building"].map(t["ndsm_p90"]).round(1)
-save(fb[["building", "h_field", "h_ref", "gba_height", "globfp_height", "geometry"]]
+fb["h_field"] = fb["building"].map(t["field_height_m"]).round(1)
+fb["h_ref"] = fb["building"].map(t["ndsm_median"]).round(1)
+save(fb[["building", "h_field", "h_ref", "reliable", "gba_height", "globfp_height", "geometry"]]
      .rename(columns={"gba_height": "h_gba", "globfp_height": "h_glob"}), "almaty_field_buildings")
 
 # 6. Almaty 3D scene: centre and southwest pilot areas, one layer per product.

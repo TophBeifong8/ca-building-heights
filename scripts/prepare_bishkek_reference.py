@@ -1,8 +1,6 @@
-"""Turn the Watson et al. (2022) Bishkek buildings into one clean file.
+"""Watson et al. (2022) WorldView-2 buildings (10 Oct 2019) as one file.
 
-I use the WorldView-2 (10 Oct 2019) heights as the reference, because 2019 is
-close to the dates of the products. Zmedian is the median height inside the
-building outline (the authors shrank outlines by 2 m first).
+Reference height = Zmedian, the median height inside the outline.
 """
 import geopandas as gpd
 

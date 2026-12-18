@@ -6,7 +6,7 @@
 | 3D-GloBFP (Che et al., 2024), version 4 | product to check | figshare tiles (same files as Zenodo record 15487006; version 1 for Asia was 10.5281/zenodo.11397014) | CC BY 4.0 |
 | GHS-BUILT-H ANBH 2018, R2023A (JRC) | product to check, common 100 m grid | jeodpp.jrc.ec.europa.eu | CC BY 4.0 |
 | GHS Urban Centre Database R2024A, V1.2 (JRC) | city boundaries | jeodpp.jrc.ec.europa.eu | CC BY 4.0 |
-| Pléiades point cloud, Almaty 2017 (Amey, Watson, Elliott & Walker, 2021) | reference for Almaty | OpenTopography 10.5069/G9H41PMP | no licence given in the metadata; OpenTopography allows non-commercial use only, cite Amey et al. (2021) |
+| Pléiades point cloud, Almaty 2017 (Amey, Watson, Elliott & Walker, 2021) | reference for Almaty | OpenTopography 10.5069/G9H41PMP | CC BY 4.0 on OpenTopography, with a note that commercial use is not permitted; cite Amey et al. (2021) |
 | Bishkek building heights (Watson et al., 2022) | reference for Bishkek | Zenodo 10.5281/zenodo.6619130 | CC BY 4.0 |
 
 ## Things to keep in mind

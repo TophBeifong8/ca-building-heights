@@ -1,0 +1,17 @@
+subset,estimate,against,n,median,mean,mae
+all 15,ndsm_median,field height,15,-2.95,-5.91,6.63
+all 15,ndsm_median,ground-adjusted field height,15,-2.86,-4.7,5.01
+all 15,ndsm_p90,field height,15,-1.62,-2.78,5.6
+all 15,ndsm_p90,ground-adjusted field height,15,-0.9,-1.57,3.67
+all 15,gba_height,field height,15,-11.84,-15.71,19.14
+all 15,gba_height,ground-adjusted field height,15,-10.22,-14.5,17.56
+all 15,globfp_height,field height,15,5.96,6.07,17.29
+all 15,globfp_height,ground-adjusted field height,15,10.94,7.28,18.37
+reliable,ndsm_median,field height,7,-2.89,-4.1,5.29
+reliable,ndsm_median,ground-adjusted field height,7,-2.24,-3.44,4.11
+reliable,ndsm_p90,field height,7,-1.62,0.21,4.72
+reliable,ndsm_p90,ground-adjusted field height,7,-0.06,0.86,3.25
+reliable,gba_height,field height,7,-6.81,-5.79,12.87
+reliable,gba_height,ground-adjusted field height,7,-6.25,-5.14,11.69
+reliable,globfp_height,field height,7,5.96,11.43,14.5
+reliable,globfp_height,ground-adjusted field height,7,6.9,12.08,14.36

@@ -1,24 +1,11 @@
-"""Almaty pilot areas: compare GlobalBuildingAtlas and 3D-GloBFP with the Pleiades 2017 nDSM.
+"""Almaty pilot areas: GlobalBuildingAtlas and 3D-GloBFP against the Pleiades 2017 nDSM.
 
-Here the reference has no outlines of its own, so each product is checked with
-its own outlines: reference height = nDSM inside that product's footprint.
-That means this is a height check only. Whether the products find all buildings
-can only be checked in Bishkek, where the reference outlines are independent.
+The point cloud has no outlines, so each product is checked inside its own
+outlines: reference height = median nDSM inside the footprint shrunk by 2 m
+(the 90th percentile is kept too). This is a height check only.
 
-Reference height = median nDSM inside the footprint, shrunk by 2 m.
-The 90th percentile is kept too, as a check.
-
-Flags (kept in the data, not removed):
-- low: reference median < 2 m. The building may be built after July 2017, or the
-  outline is in the wrong place, or the roof was taken as ground.
-
-What I found (Dec 2026): about 30% of buildings get the low flag, mostly small
-one-storey houses in the north pilot (median 104 m2). Looking at the rasters,
-these houses are simply not visible in the tri-stereo point cloud: rows of
-street trees are, the small roofs between them are not. No clear shift between
-the outlines and the point cloud (best shift 2-4 m, gain under 1 m of height).
-So in Almaty the reference works for mid- and high-rise buildings (checked in
-the field from 13 to 100 m), not for small houses. Low-rise is covered by Bishkek.
+Footprints with a reference under 2 m are flagged "low" and kept in the data.
+almaty_low_flag.py looks at what they are.
 """
 import geopandas as gpd
 import numpy as np

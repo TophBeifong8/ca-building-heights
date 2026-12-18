@@ -6,7 +6,6 @@ Each record: outline (lon/lat, 6 decimals), product height, reference height.
 import json
 
 import geopandas as gpd
-import numpy as np
 import pandas as pd
 from shapely.geometry import box
 

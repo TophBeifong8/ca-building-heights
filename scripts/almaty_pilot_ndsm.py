@@ -1,22 +1,14 @@
-"""Almaty pilot areas: from the Pleiades 2017 point cloud to height above ground.
+"""Almaty pilot areas: Pleiades 2017 point cloud -> DSM, DTM and nDSM at 0.5 m.
 
-Run with the PDAL environment (PDAL is easiest to install with conda).
+Steps per 2 x 2 km area: crop the tile, drop noise, classify ground, height
+above ground from a triangulated ground, rasters.
 
-For each 2 x 2 km pilot area:
-1. cut the area out of the 6 km tile (streaming, so the big tile never sits in memory)
-2. remove noise points (statistical outlier filter)
-3. find ground points with the cloth simulation filter (CSF). I tried SMRF first,
-   but in the dense centre it took several flat roofs as ground; CSF did best
-   against the field-measured buildings (see notes in results/).
-4. height above ground (HAG) for every point, from a triangulated ground surface
-5. rasters at 0.5 m: DSM (highest point), DTM (ground) and nDSM (highest HAG)
-
-The vertical datum of this point cloud is "unknown" in the metadata. HAG is a
-difference of two heights from the same cloud, so the datum cancels out here.
+Ground filter: CSF by default. `--ground smrf` writes the same rasters with
+SMRF (PDAL defaults) as `<area>_smrf_*.tif`, for almaty_ground_filters.py.
 """
+import argparse
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 import pdal
@@ -30,8 +22,17 @@ out = ROOT / cfg["data_dir"] / "interim" / "pleiades_almaty"
 out.mkdir(parents=True, exist_ok=True)
 res = pc["dsm_resolution_m"]
 
-names = sys.argv[1:] or list(pc["pilots"])
-for name in names:
+ap = argparse.ArgumentParser()
+ap.add_argument("areas", nargs="*")
+ap.add_argument("--ground", choices=["csf", "smrf"], default="csf")
+args = ap.parse_args()
+ground = {
+    "csf": {"type": "filters.csf", "resolution": 1.0, "rigidness": 3, "threshold": 0.5, "step": 0.65},
+    "smrf": {"type": "filters.smrf"},
+}[args.ground]
+tag = "" if args.ground == "csf" else "smrf_"
+
+for name in args.areas or list(pc["pilots"]):
     p = pc["pilots"][name]
     xmin, ymin, xmax, ymax = p["bounds"]
     bounds = f"([{xmin},{xmax}],[{ymin},{ymax}])"
@@ -49,19 +50,17 @@ for name in names:
                 data_type="float32", nodata=-9999)
     stages = [
         str(crop),
-        {"type": "filters.assign", "value": "Classification = 0"},
+        {"type": "filters.assign", "value": ["Classification = 0", "ReturnNumber = 1", "NumberOfReturns = 1"]},
         {"type": "filters.outlier", "method": "statistical", "mean_k": 8, "multiplier": 3.0},
         {"type": "filters.range", "limits": "Classification![7:7]"},
-        {"type": "filters.csf", "resolution": 1.0, "rigidness": 3, "threshold": 0.5, "step": 0.65},
+        ground,
         {"type": "filters.hag_delaunay"},
-        {"type": "writers.las", "filename": str(out / f"{name}_classified.laz"),
-         "extra_dims": "HeightAboveGround=float32"},
-        dict(gdal, filename=str(out / f"{name}_dsm.tif"), dimension="Z", output_type="max"),
-        dict(gdal, filename=str(out / f"{name}_ndsm.tif"), dimension="HeightAboveGround", output_type="max"),
+        dict(gdal, filename=str(out / f"{name}_{tag}dsm.tif"), dimension="Z", output_type="max"),
+        dict(gdal, filename=str(out / f"{name}_{tag}ndsm.tif"), dimension="HeightAboveGround", output_type="max"),
         {"type": "filters.range", "limits": "Classification[2:2]"},
-        dict(gdal, filename=str(out / f"{name}_dtm.tif"), dimension="Z", output_type="idw",
+        dict(gdal, filename=str(out / f"{name}_{tag}dtm.tif"), dimension="Z", output_type="idw",
              resolution=1.0, window_size=10),
     ]
-    print(name, "ground, height above ground, rasters")
+    print(name, args.ground)
     n = pdal.Pipeline(json.dumps(stages)).execute()
     print(name, f"{n:,} points done")

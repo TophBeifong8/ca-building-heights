@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run the whole project from scratch, in order. Needs the cabh conda environment.
-# Downloads about 20 GB; the point cloud step takes about 30 minutes.
+# Downloads about 20 GB; the point cloud steps take about 2 hours.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -23,9 +23,12 @@ python scripts/plot_bishkek_bland_altman.py
 
 # 4. Almaty: point cloud -> heights, field check, comparison
 python scripts/almaty_pilot_ndsm.py
+python scripts/almaty_pilot_ndsm.py --ground smrf
 python scripts/almaty_field_check.py
 python scripts/plot_almaty_field_check.py
+python scripts/almaty_ground_filters.py
 python scripts/almaty_benchmark.py
+python scripts/almaty_low_flag.py
 python scripts/plot_almaty_bland_altman.py
 
 # 5. 100 m grid, six cities

@@ -1,13 +1,13 @@
-"""What is the height discrepancy linked to? Two steps.
+"""What goes together with the height discrepancy?
 
-1. Simple breakdown: mean discrepancy in four equal-size groups of each feature.
-2. XGBoost model per city and product that predicts the discrepancy from the
-   features, checked with spatial cross-validation (whole 1 km blocks are held
-   out, so neighbouring look-alike buildings are not in training and test at the
-   same time). Then SHAP to see which features the model leans on.
+1. Mean discrepancy in four equal-size groups of each feature.
+2. XGBoost per city and product, spatial cross-validation (1 km blocks held out).
+   SHAP is computed on the held-out buildings of each fold. Models that do not
+   beat the baseline (mean of the training folds) by at least 0.05 in R² are
+   reported but their SHAP is not shown.
 
-SHAP shows association, not cause.
 No product height, reference height or city name is used as a feature.
+SHAP shows association, not cause.
 """
 import geopandas as gpd
 import matplotlib.pyplot as plt
@@ -42,34 +42,42 @@ for (city, prod), g in t.groupby(["city", "product"]):
             strata.append({"city": city, "product": prod, "feature": f, "quartile": k, **r.to_dict()})
 pd.DataFrame(strata).to_csv(res / "geoai_strata.csv", index=False, float_format="%.2f")
 
-# 2. model + SHAP
-scores, importance = [], []
-fig, axes = plt.subplots(2, 2, figsize=(11, 8), constrained_layout=True)
-for ax, ((city, prod), g) in zip(axes.ravel(), t.groupby(["city", "product"])):
+# 2. model + SHAP on held-out folds
+MIN_R2 = 0.05
+params = dict(n_estimators=300, max_depth=4, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
+              random_state=0)
+scores, importance, panels = [], [], []
+for (city, prod), g in t.groupby(["city", "product"]):
     feats = FEATURES + (["outline_osm"] if prod == "gba" else [])
     X, y, groups = g[feats].values, g["diff"].values, g["block"].values
-    pred = np.zeros_like(y)
-    base = np.zeros_like(y)
+    pred, base = np.zeros_like(y), np.zeros_like(y)
+    sv = np.zeros_like(X, dtype=float)
     for tr, te in GroupKFold(n_splits=5).split(X, y, groups):
-        m = XGBRegressor(n_estimators=300, max_depth=4, learning_rate=0.05, subsample=0.8,
-                         colsample_bytree=0.8, random_state=0)
-        m.fit(X[tr], y[tr])
+        m = XGBRegressor(**params).fit(X[tr], y[tr])
         pred[te] = m.predict(X[te])
         base[te] = y[tr].mean()
+        sv[te] = shap.TreeExplainer(m).shap_values(X[te])
     r2 = 1 - ((y - pred) ** 2).sum() / ((y - base) ** 2).sum()
     scores.append({"city": city, "product": prod, "n": len(y), "blocks": len(np.unique(groups)),
-                   "cv_r2": r2, "cv_mae": np.abs(y - pred).mean(), "baseline_mae": np.abs(y - base).mean()})
-
-    m = XGBRegressor(n_estimators=300, max_depth=4, learning_rate=0.05, subsample=0.8,
-                     colsample_bytree=0.8, random_state=0).fit(X, y)
-    sv = shap.TreeExplainer(m).shap_values(X)
+                   "cv_r2": r2, "cv_mae": np.abs(y - pred).mean(), "baseline_mae": np.abs(y - base).mean(),
+                   "shap_shown": r2 >= MIN_R2})
     imp = pd.Series(np.abs(sv).mean(axis=0), index=feats).sort_values()
     for f, v in imp.items():
         importance.append({"city": city, "product": prod, "feature": f, "mean_abs_shap_m": v})
+    panels.append((city, prod, r2, imp))
+
+fig, axes = plt.subplots(2, 2, figsize=(11, 8), constrained_layout=True)
+for ax, (city, prod, r2, imp) in zip(axes.ravel(), panels):
+    name = "GlobalBuildingAtlas" if prod == "gba" else "3D-GloBFP"
+    ax.set_title(f"{city.capitalize()}, {name}  (CV R² = {r2:.2f})", fontsize=10)
+    if r2 < MIN_R2:
+        ax.text(0.5, 0.5, "the model does not beat the baseline,\nso its SHAP values are not shown",
+                ha="center", va="center", transform=ax.transAxes, fontsize=10, color="#555555")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        continue
     ax.barh([NICE[f] for f in imp.index], imp.values, color="#2b6a8f")
-    ax.set_title(f"{city.capitalize()}, {'GlobalBuildingAtlas' if prod == 'gba' else '3D-GloBFP'}"
-                 f"  (CV R² = {r2:.2f})", fontsize=10)
-    ax.set_xlabel("mean |SHAP|, m of discrepancy")
+    ax.set_xlabel("mean |SHAP| on held-out blocks, m of discrepancy")
 
 fig.suptitle("Which building features go together with the height discrepancy", fontsize=12)
 fig.savefig(res / "figures" / "geoai_shap_importance.png", dpi=200)
