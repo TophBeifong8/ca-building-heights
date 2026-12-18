@@ -20,9 +20,12 @@ OFFSET = {15: (-14, 0), 8: (-12, 0), 9: (-4, 7)}      # label positions, default
 fig, axes = plt.subplots(1, 2, figsize=(10, 5.6), constrained_layout=True)
 for ax, lim in zip(axes, [110, 50]):
     ax.plot([0, lim], [0, lim], color="black", lw=0.8)
-    for ok, face, label in [(True, "#2b6a8f", "clear outline match"), (False, "none", "ambiguous match")]:
-        g = t[t["clear_match"] == ok]
+    for ok, face, label in [(True, "#2b6a8f", "clear outline match (geometry)"), (False, "none", "ambiguous match")]:
+        g = t[t["geometry_clear"] == ok]
         ax.scatter(g["field_height_m"], g["ndsm_median"], s=40, facecolors=face, edgecolors="#2b6a8f", label=label)
+    g = t[~t["roof_consistent"]]
+    ax.scatter(g["field_height_m"], g["ndsm_median"], marker="x", s=90, color="#b3541e", lw=1.2,
+               label="roof next to the corners off by > 5 m")
     for b, r in t.iterrows():
         if r["field_height_m"] <= lim and (lim == 50 or r["field_height_m"] > 50):
             ax.annotate(str(b), (r["field_height_m"], r["ndsm_median"]), xytext=OFFSET.get(b, (6, -3)),
@@ -44,7 +47,7 @@ ax.plot([0, 110], [0, 110], color="black", lw=0.8)
 for col, label, color, m in [("gba_height", "GlobalBuildingAtlas", "#b3541e", "s"),
                              ("globfp_height", "3D-GloBFP", "#6b8e3a", "^")]:
     for ok, face in [(True, color), (False, "none")]:
-        g = t[t["clear_match"] == ok]
+        g = t[t["geometry_clear"] == ok]
         ax.scatter(g["field_height_m"], g[col], marker=m, s=38, facecolors=face, edgecolors=color,
                    label=label if ok else None)
 ax.set_xlim(0, 110)
@@ -52,7 +55,7 @@ ax.set_ylim(0, 110)
 ax.set_aspect("equal")
 ax.set_xlabel("field height (Amey et al. 2021), m")
 ax.set_ylabel("product height, m")
-ax.set_title("Products on the 15 field buildings\nfilled: clear outline match, open: ambiguous", fontsize=10)
+ax.set_title("Products on the 15 field buildings\nfilled: clear outline match (geometry), open: ambiguous", fontsize=10)
 ax.legend(frameon=False, loc="upper left", fontsize=8)
 fig.savefig(figs / "almaty_field_check_products.png", dpi=200)
 
@@ -77,9 +80,9 @@ for ax, (b, r) in zip(axes.ravel(), fb.iterrows()):
     gpd.GeoSeries([r.geometry]).boundary.plot(ax=ax, color="#b3541e", lw=1.2)
     ax.scatter(pts.geometry.x, pts.geometry.y, s=14, color="#2b6a8f", zorder=3)
     ax.scatter(obs.loc[b, "obs_utm_x"], obs.loc[b, "obs_utm_y"], marker="*", s=60, color="#d4a017", zorder=3)
-    tag = "clear match" if r["clear_match"] else "ambiguous"
+    tag = ("clear match" if r["geometry_clear"] else "ambiguous") + ("" if r["roof_consistent"] else ", roof off")
     ax.set_title(f"{b}: {t.loc[b, 'field_height_m']:.0f} m in field, nDSM {t.loc[b, 'ndsm_median']:.0f} m\n{tag}",
-                 fontsize=8, color="black" if r["clear_match"] else "#b3541e")
+                 fontsize=8, color="black" if r["geometry_clear"] else "#b3541e")
     ax.set_xlim(box[0], box[2])
     ax.set_ylim(box[1], box[3])
     ax.set_axis_off()

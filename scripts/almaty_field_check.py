@@ -10,12 +10,14 @@ Ground-adjusted field height = DTM at the observer + 1.8 m + vertical distance
 - DTM at the corner. Both ground values come from the point cloud, so the GNSS
 heights (a different height system) are not mixed in. Not independent either.
 
-"Clear match": at least 75% of the corners are assigned to the same nearest
-outline, their median distance to it is <= 3 m, no other field building uses
-that outline, and the point cloud roof near the corners is within 5 m of the
-measured roof (so the outline is not a neighbouring taller or lower block).
-The last rule was added after building 15 turned out to sit next to a tower.
-The nDSM height inside the outline is not used.
+Two flags:
+- geometry_clear: at least 75% of the corners are assigned to the same nearest
+  outline, their median distance to it is <= 3 m, and no other field building
+  uses that outline. Geometry only, this is the main subset.
+- roof_consistent: the point cloud roof next to the corners (DSM minus DTM at the
+  observer) is within 5 m of the measured roof height above the observer. This
+  uses the point cloud itself, so it is only a sensitivity check. Added after
+  building 15 turned out to sit next to a tower.
 """
 
 import geopandas as gpd
@@ -115,20 +117,23 @@ for name, s_ in shots.groupby("pilot"):
     shots.loc[s_.index, "dsm_roof"] = sample(f"{base}_dsm.tif", s_["cx"], s_["cy"], radius_m=3)
     shots.loc[s_.index, "dtm_corner"] = sample(f"{base}_dtm.tif", s_["cx"], s_["cy"])
 shots["ground_diff"] = shots["dtm_obs"] - shots["obs_elev_m"]
-shots["roof_diff"] = shots["dsm_roof"] - shots["roof_field"]
+# roof check in the point cloud's own heights: roof above the observer's ground
+shots["roof_diff"] = (shots["dsm_roof"] - shots["dtm_obs"]) - (shots["vertical_dist_m"] + INSTRUMENT_M)
 shots["field_height_adj"] = shots["dtm_obs"] + INSTRUMENT_M + shots["vertical_dist_m"] - shots["dtm_corner"]
 per_b = shots.groupby("building")[["ground_diff", "roof_diff", "field_height_adj"]].median()
 
 t = field.join(per_b).join(fp.drop(columns="geometry"))
 shared = t["outline_id"].duplicated(keep=False)
-t["clear_match"] = ((t["corner_dist_m"] <= 3) & (t["corners_on_outline"] >= 0.75) & ~shared
-                    & (t["roof_diff"].abs() <= 5))
+t["geometry_clear"] = (t["corner_dist_m"] <= 3) & (t["corners_on_outline"] >= 0.75) & ~shared
+t["roof_consistent"] = t["roof_diff"].abs() <= 5
 for col in ["ndsm_median", "ndsm_p90", "gba_height", "globfp_height"]:
     t[f"{col}_diff"] = t[col] - t["field_height_m"]
     t[f"{col}_diff_adj"] = t[col] - t["field_height_adj"]
 
 rows = []
-for subset, g in [("all 15", t), ("clear match", t[t["clear_match"]])]:
+subsets = [("all 15", t), ("geometry clear", t[t["geometry_clear"]]),
+           ("geometry clear and roof consistent (check)", t[t["geometry_clear"] & t["roof_consistent"]])]
+for subset, g in subsets:
     for col in ["ndsm_median", "ndsm_p90", "gba_height", "globfp_height"]:
         for suf, ref in [("_diff", "field height"), ("_diff_adj", "ground-adjusted field height")]:
             dd = g[f"{col}{suf}"].dropna()
@@ -137,12 +142,12 @@ for subset, g in [("all 15", t), ("clear match", t[t["clear_match"]])]:
 summary = pd.DataFrame(rows)
 pd.set_option("display.width", 200)
 print(t[["field_height_m", "field_height_adj", "ndsm_median", "corner_dist_m", "corners_on_outline",
-         "roof_diff", "clear_match"]].round(1).to_string())
+         "roof_diff", "geometry_clear", "roof_consistent"]].round(1).to_string())
 print(summary.round(1).to_string(index=False))
 
 t.drop(columns="outline_id").round(2).to_csv(ROOT / "results" / "almaty_field_check.csv")
 summary.round(2).to_csv(ROOT / "results" / "almaty_field_check_summary.csv", index=False)
 out = d / "interim" / "reference"
 out.mkdir(parents=True, exist_ok=True)
-fp.join(t[["clear_match"]]).to_crs(4326).to_parquet(out / "almaty_field_buildings.parquet")
+fp.join(t[["geometry_clear", "roof_consistent"]]).to_crs(4326).to_parquet(out / "almaty_field_buildings.parquet")
 c.join(shots[["corner"]]).to_crs(4326).to_parquet(out / "almaty_field_corners.parquet")

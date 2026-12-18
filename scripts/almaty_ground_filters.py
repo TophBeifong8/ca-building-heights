@@ -44,8 +44,8 @@ for tag, name in [("", "CSF"), ("smrf_", "SMRF")]:
     hf = pd.concat([footprint_heights(g, pc_dir / f"{pilot}_{tag}ndsm.tif", th["footprint_inner_buffer_m"],
                                       th["min_valid_pixels"]) for pilot, g in fb.groupby("pilot")])
     diff = hf["ndsm_median"] - field.loc[hf.index, "field_height_m"]
-    rel = field.loc[hf.index, "clear_match"].astype(bool)
-    for subset, dd in [("all 15", diff), ("clear match", diff[rel])]:
+    rel = field.loc[hf.index, "geometry_clear"].astype(bool)
+    for subset, dd in [("all 15", diff), ("geometry clear", diff[rel])]:
         rows.append({"filter": name, "check": f"field buildings, median difference, {subset}",
                      "n": int(dd.notna().sum()), "value": dd.median()})
         rows.append({"filter": name, "check": f"field buildings, MAE, {subset}",

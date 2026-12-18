@@ -1,0 +1,9 @@
+subset,height_class,n,mean_diff
+all outlines,<6 m,2798,3.71
+all outlines,6-15 m,1192,9.27
+all outlines,15-30 m,314,12.77
+all outlines,>30 m,79,7.74
+without outlines holding 2+ GBA buildings,<6 m,2755,3.57
+without outlines holding 2+ GBA buildings,6-15 m,1107,8.51
+without outlines holding 2+ GBA buildings,15-30 m,267,11.67
+without outlines holding 2+ GBA buildings,>30 m,66,5.43

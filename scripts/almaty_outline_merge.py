@@ -1,7 +1,11 @@
 """Almaty: how often does one 3D-GloBFP outline cover several GlobalBuildingAtlas buildings?
 
-A GBA building is counted inside a 3D-GloBFP outline if its inner point falls in it.
-Needs almaty_benchmark.py. Writes results/almaty_outline_merge.csv
+Only 3D-GloBFP outlines with a usable reference height that is not flagged low
+(the ones used in the comparison). A GBA building is counted inside an outline
+if its inner point falls in it.
+Needs almaty_benchmark.py. Writes results/almaty_outline_merge.csv (by number
+of GBA buildings inside) and results/almaty_outline_merge_by_class.csv (mean
+difference by height class, all outlines against outlines with 0-1 GBA buildings).
 """
 import geopandas as gpd
 import pandas as pd
@@ -26,3 +30,11 @@ for grp, g in glo.groupby("group", observed=True):
 out = pd.DataFrame(rows)
 out.to_csv(d.parent / "results" / "almaty_outline_merge.csv", index=False, float_format="%.3f")
 print(out.round(2).to_string(index=False))
+
+rows = []
+for subset, g0 in [("all outlines", glo), ("without outlines holding 2+ GBA buildings", glo[glo["n_gba"] <= 1])]:
+    for cls, g in g0.groupby("height_class", observed=True):
+        rows.append({"subset": subset, "height_class": cls, "n": len(g), "mean_diff": g["diff"].mean()})
+by_class = pd.DataFrame(rows)
+by_class.to_csv(d.parent / "results" / "almaty_outline_merge_by_class.csv", index=False, float_format="%.2f")
+print(by_class.round(2).to_string(index=False))

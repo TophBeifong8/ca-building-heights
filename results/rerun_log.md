@@ -19,7 +19,7 @@ the scripts were run as in `run_all.sh`.
 
 - point cloud heights of the 15 field buildings: identical to the earlier run (largest difference 0.0 m)
 - `almaty_pilot_discrepancy.csv`, `almaty_low_flag.csv`, `geoai_strata.csv`: identical
-- changed on purpose in this run: the field check (clear-match rule with the roof check,
+- changed on purpose in this run: the field check (outline match by geometry only, roof check as a separate flag,
   ground-adjusted height from the point cloud ground only), the low shares that now leave
   out footprints without a height, and the GeoAI score columns
 
