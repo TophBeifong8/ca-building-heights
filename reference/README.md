@@ -16,4 +16,4 @@ Things to keep in mind:
   the device's compass, so it is probably magnetic, not true north (about 5° apart in Almaty).
 - Field height = vertical distance + height of the device above the ground. The device height
   is not given in the table; comparing with Figure S7 it is about 1.5-2 m.
-- The authors give the field error as about ±0.6 m. This is a small check set, not a full reference.
+- The table gives no error for the field heights. This is a small check set, not a full reference.

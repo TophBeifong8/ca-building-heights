@@ -2,7 +2,7 @@
 
 Gaukhar Tashibayeva
 
-There are now several global maps of building height, but nobody has really checked how well they work in Central Asia. This project checks three of them in six cities: Almaty, Astana, Tashkent, Bishkek, Dushanbe and Ashgabat.
+There are now several global maps of building height. Their authors test them in other parts of the world, and I found no study that checks them against independent building heights in Central Asia. This project does that for three of them in six cities: Almaty, Astana, Tashkent, Bishkek, Dushanbe and Ashgabat.
 
 The three products:
 
@@ -20,10 +20,10 @@ Why these two references:
 
 - I found no open airborne lidar or official 3D city model for any of the six cities. These are the only open, building-level height data for the region I could find.
 - Both are much sharper than what the global products are made from (0.5–0.7 m stereo images), come from a different source, and are published with their methods (CC BY 4.0).
-- Both have field checks: about 1.7 m mean error on 11 buildings in Bishkek (Watson et al., 2022), and 15 buildings in Almaty measured by Amey et al. (2021), which I use to check my own Pléiades heights.
+- Both have field checks: a mean absolute error of 1.8 m on 11 buildings in Bishkek (Watson et al., 2022), and 15 buildings in Almaty measured by Amey et al. (2021), which I use to check my own Pléiades heights. Both field sets are small, and the Bishkek one has only buildings of 16–57 m.
 - The dates are close to the products (2017 and 2019 vs 2018–2020). Older scenes (Pléiades 2013 for Bishkek, 2014 for Almaty) are left out.
 - OpenStreetMap heights are not used as a reference: few buildings have them, and GlobalBuildingAtlas itself uses OSM outlines, so it is not independent.
-- Known limits: the Almaty point cloud does not see small one-storey houses, so Almaty is used for mid- and high-rise buildings, and Bishkek for low-rise.
+- Known limits: the Almaty point cloud does not see small one-storey houses, so Almaty is used for mid- and high-rise buildings, and Bishkek for low-rise. The Bishkek heights for low houses were not checked in the field, so that part rests on the reference alone.
 
 I call the difference "product minus reference" a *discrepancy*, not an error, because the reference has its own error too.
 
@@ -42,11 +42,33 @@ Negative means the product is lower. Tables are in `results/`, figures in `resul
 ### 1. Is my Almaty reference good enough?
 
 I compared the Pléiades heights with 15 buildings measured in the field by Amey et al. (2021).
-The median difference is +0.9 m and the mean absolute difference is 3.7 m. The two tallest
-towers (about 100 m in the field) come out at about 100 and 93 m. So the point cloud works for
-mid- and high-rise buildings. Small one-storey houses are a different story: about 30% of
-footprints in the pilot areas show almost no height in the point cloud, so they are flagged
-and left out in Almaty.
+The answer depends on how both heights are taken, so here are all four versions:
+
+| Point cloud height in the footprint | vs field height as measured | vs roof minus ground |
+|---|---|---|
+| median (used for the comparison below) | median −3.0, MAE 6.6 | median −1.1, MAE 3.9 |
+| 90th percentile | median −1.6, MAE 5.6 | median +0.9, MAE 3.7 |
+
+Point cloud minus field, m, n = 15.
+
+The field height is measured from where the person stood, not from the foot of the building,
+and Almaty is on a slope. So the second column uses the roof elevation from the field minus the
+ground at the building. That ground comes from the same point cloud, so this version is not
+fully independent.
+
+What this means:
+
+- The point cloud heights I use (median) are about 1–3 m lower than the field heights. Amey et
+  al. (2021) also found that Pléiades heights are too low for most of these buildings.
+  So in Almaty the products' real difference is probably 1–3 m more negative than in the
+  tables below: GlobalBuildingAtlas a bit lower still, 3D-GloBFP a bit less high.
+- The two towers (about 100 m in the field) come out at 98 and 92 m (median), so tall
+  buildings are seen.
+- In every version a few buildings are off by 10 m or more, most likely because the corner
+  points fell on a neighbouring outline or on a lower or higher part of the building. With
+  15 buildings this is a rough check, not a full validation.
+- Small one-storey houses are not visible: about 30% of footprints in the pilot areas show
+  almost no height in the point cloud, so they are flagged and left out in Almaty.
 
 ![Field check](results/figures/almaty_field_check.png)
 
@@ -54,22 +76,24 @@ and left out in Almaty.
 
 About 41% of the 27,973 reference buildings in Bishkek could be matched one-to-one with each
 product (footprint overlap IoU ≥ 0.5, after a ~3 m shift between the outlines was removed).
+Only matched buildings are compared, and these tend to be simpler, stand-alone buildings.
 
 | Height class | GBA, Bishkek | GBA, Almaty | 3D-GloBFP, Bishkek | 3D-GloBFP, Almaty |
 |---|---|---|---|---|
 | < 6 m | −0.7 | (flagged) | +6.8 | (flagged) |
 | 6–15 m | −3.3 | −0.9 | +5.3 | +9.3 |
 | 15–30 m | −7.7 | −6.9 | +5.5 | +12.8 |
-| > 30 m | −17.9 | −20.1 | too few | +7.7 |
+| > 30 m | −17.9 | −20.1 | −8.3 (only 17) | +7.7 |
 
 Mean difference by reference height class, m.
 
 The pattern is the same in both cities, even though the references are very different:
 
-- **GlobalBuildingAtlas is too low, and more so for taller buildings.** Low houses are close
-  to right; buildings over 30 m are about 18–20 m too low.
-- **3D-GloBFP is too high almost everywhere,** by about 5–7 m in Bishkek, and by 9–13 m for
-  mid-rise buildings in Almaty. Even one-storey houses get about +6 m.
+- **GlobalBuildingAtlas is lower than the reference, and more so for taller buildings.**
+  Low houses are close; buildings over 30 m are about 18–20 m lower.
+- **3D-GloBFP is higher than the reference almost everywhere,** by about 5–7 m in Bishkek,
+  and by 9–13 m for mid-rise buildings in Almaty. Even one-storey houses get about +6 m.
+  The 17 tall buildings in Bishkek are the exception, too few to say much.
 
 ![Bishkek, single buildings](results/figures/bishkek_bland_altman.png)
 ![Almaty, single buildings](results/figures/almaty_bland_altman.png)
@@ -105,6 +129,10 @@ matter most.
 - The model explains half of the 3D-GloBFP difference in Almaty (R² 0.50), but only about a
   fifth for GBA (0.19–0.21). In Bishkek the 3D-GloBFP difference is mostly a constant +6 m
   offset, so there is nothing left to explain (R² 0.00).
+- Footprint size goes together with building height (big blocks are usually taller), so
+  this partly repeats the height result above rather than adding a new cause.
+- In Almaty the model is tested on only 16 blocks inside three small areas, so these
+  numbers are rough.
 - This shows what the differences go together with, not what causes them.
 
 ![SHAP](results/figures/geoai_shap_importance.png)
@@ -113,8 +141,20 @@ matter most.
 
 - The two references are from different years (2017, 2019) and made in different ways, so
   the cities are not compared with each other as a ranking.
-- Almaty covers three 2×2 km pilot areas, not the whole city.
-- Small houses in Almaty can't be checked with the point cloud.
+- I did not remove buildings that were built or torn down between the reference date and
+  the product dates (2017 vs 2019–2020 in Almaty). New buildings can add to the differences.
+- Almaty covers three 2×2 km pilot areas (12 km²), not the whole city.
+- The Almaty reference is about 1–3 m lower than the field heights (see part 1), and small
+  houses can't be checked with it.
+- In Bishkek the low-rise heights were not checked in the field (the field buildings are
+  16–57 m), and the reference outlines come from a neural network, not from a survey.
+- Only about 41% of the Bishkek reference buildings could be matched, so harder cases
+  (joined or complex buildings) are mostly left out.
+- Height classes are set by the reference height. When the reference has its own error,
+  this can make the trend with height look a bit stronger than it is. The Bland-Altman
+  plots, which use the mean of both heights, show the same pattern.
+- Few buildings are over 30 m: 79–126 per product in Almaty, 102 for GlobalBuildingAtlas in Bishkek, and only 17 for
+  3D-GloBFP in Bishkek.
 
 ## Status
 
