@@ -2,7 +2,7 @@
 
 Gaukhar Tashibayeva
 
-There are now several global maps of building height. Their authors test them in other parts of the world, and I found no study that checks them against independent building heights in Central Asia. This project does that for three of them in six cities: Almaty, Astana, Tashkent, Bishkek, Dushanbe and Ashgabat.
+There are now several global maps of building height. Their authors test them mostly in other parts of the world, and I found no study that checks them against independent building heights in Central Asia. This project does that for three of them in six cities: Almaty, Astana, Tashkent, Bishkek, Dushanbe and Ashgabat.
 
 The three products:
 
@@ -19,7 +19,7 @@ The three products:
 Why these two references:
 
 - I found no open airborne lidar or official 3D city model for any of the six cities. These are the only open, building-level height data for the region I could find.
-- Both are much sharper than what the global products are made from (0.5–0.7 m stereo images), come from a different source, and are published with their methods (CC BY 4.0).
+- Both are much sharper than what the global products are made from (0.5–0.7 m stereo images), come from a different source, and are published together with a paper that explains how they were made.
 - Both have field checks: a mean absolute error of 1.8 m on 11 buildings in Bishkek (Watson et al., 2022), and 15 buildings in Almaty measured by Amey et al. (2021), which I use to check my own Pléiades heights. Both field sets are small, and the Bishkek one has only buildings of 16–57 m.
 - The dates are close to the products (2017 and 2019 vs 2018–2020). Older scenes (Pléiades 2013 for Bishkek, 2014 for Almaty) are left out.
 - OpenStreetMap heights are not used as a reference: few buildings have them, and GlobalBuildingAtlas itself uses OSM outlines, so it is not independent.

@@ -55,7 +55,7 @@ for city in cfg["cities"]:
 city = "bishkek"
 c = gpd.read_parquet(d / "processed" / "grid" / f"{city}.parquet")
 ref = gpd.read_parquet(d / "interim" / "reference" / "bishkek_wv2_2019.parquet")
-wv2 = gpd.read_file(d / "raw" / "watson2022" / "ex" / "wv2_buildings_all.shp")
+wv2 = gpd.read_file(next((d / "raw" / "watson2022").rglob("wv2_buildings_all.shp")))
 hull = wv2.to_crs(c.crs).union_all().convex_hull
 c = c[c.geometry.within(hull)]
 c = c.join(buildings_to_cells(ref, c, "ref"))
