@@ -2,9 +2,12 @@
 
 1. Mean discrepancy in four equal-size groups of each feature.
 2. XGBoost per city and product, spatial cross-validation (1 km blocks held out).
-   SHAP is computed on the held-out buildings of each fold. Models that do not
-   beat the baseline (mean of the training folds) by at least 0.05 in R² are
-   reported but their SHAP is not shown.
+   SHAP is computed on the held-out buildings of each fold.
+   Score: out-of-sample skill against a baseline that predicts the mean of the
+   training folds, 1 - SSE(model) / SSE(baseline). It is close to R² but not the
+   same; the usual R² (against the mean of all buildings) is saved too.
+   Models with a skill under 0.05 are reported, but their SHAP is not shown
+   and is marked in the SHAP table.
 
 No product height, reference height or city name is used as a feature.
 SHAP shows association, not cause.
@@ -58,18 +61,21 @@ for (city, prod), g in t.groupby(["city", "product"]):
         base[te] = y[tr].mean()
         sv[te] = shap.TreeExplainer(m).shap_values(X[te])
     r2 = 1 - ((y - pred) ** 2).sum() / ((y - base) ** 2).sum()
+    r2_usual = 1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum()
     scores.append({"city": city, "product": prod, "n": len(y), "blocks": len(np.unique(groups)),
-                   "cv_r2": r2, "cv_mae": np.abs(y - pred).mean(), "baseline_mae": np.abs(y - base).mean(),
+                   "skill_vs_train_mean": r2, "r2_vs_overall_mean": r2_usual,
+                   "cv_mae": np.abs(y - pred).mean(), "baseline_mae": np.abs(y - base).mean(),
                    "shap_shown": r2 >= MIN_R2})
     imp = pd.Series(np.abs(sv).mean(axis=0), index=feats).sort_values()
     for f, v in imp.items():
-        importance.append({"city": city, "product": prod, "feature": f, "mean_abs_shap_m": v})
+        importance.append({"city": city, "product": prod, "feature": f, "mean_abs_shap_m": v,
+                           "model_beats_baseline": r2 >= MIN_R2})
     panels.append((city, prod, r2, imp))
 
 fig, axes = plt.subplots(2, 2, figsize=(11, 8), constrained_layout=True)
 for ax, (city, prod, r2, imp) in zip(axes.ravel(), panels):
     name = "GlobalBuildingAtlas" if prod == "gba" else "3D-GloBFP"
-    ax.set_title(f"{city.capitalize()}, {name}  (CV R² = {r2:.2f})", fontsize=10)
+    ax.set_title(f"{city.capitalize()}, {name}\n(skill vs training mean = {r2:.2f})", fontsize=10)
     if r2 < MIN_R2:
         ax.text(0.5, 0.5, "the model does not beat the baseline,\nso its SHAP values are not shown",
                 ha="center", va="center", transform=ax.transAxes, fontsize=10, color="#555555")

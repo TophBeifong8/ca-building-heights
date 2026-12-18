@@ -1,5 +1,5 @@
-city,product,n,blocks,cv_r2,cv_mae,baseline_mae,shap_shown
-almaty,gba,4490,16,0.201,2.880,3.193,True
-almaty,globfp,4383,16,0.495,4.316,7.451,True
-bishkek,gba,11539,66,0.186,1.776,2.024,True
-bishkek,globfp,11689,64,-0.004,3.334,3.318,False
+city,product,n,blocks,skill_vs_train_mean,r2_vs_overall_mean,cv_mae,baseline_mae,shap_shown
+almaty,gba,4490,16,0.201,0.177,2.880,3.193,True
+almaty,globfp,4383,16,0.495,0.433,4.316,7.451,True
+bishkek,gba,11539,66,0.186,0.185,1.776,2.024,True
+bishkek,globfp,11689,64,-0.004,-0.007,3.334,3.318,False

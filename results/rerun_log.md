@@ -1,0 +1,29 @@
+# Re-run from a fresh download, 18 December 2026
+
+Everything was downloaded again from the original sources (Zenodo, Hugging Face,
+figshare, JRC, OpenTopography, Copernicus DEM) into an empty `data/` folder and
+the scripts were run as in `run_all.sh`.
+
+## Bishkek
+
+`bishkek_benchmark.py`, `bishkek_sensitivity.py`, `make_grid.py bishkek`, `grid_agreement.py`
+
+- 27,973 reference buildings in the covered area (67.3 km²)
+- `bishkek_discrepancy.csv`, `bishkek_matching.csv`: identical to the earlier files
+- `bishkek_sensitivity.csv`: identical (only the label of the main check was renamed)
+- Bishkek rows of `grid_agreement.csv` and `grid_cells_by_city.csv`: identical
+
+## Almaty
+
+`almaty_pilot_ndsm.py` (CSF and SMRF) and everything after it, up to `geoai.py`
+
+- point cloud heights of the 15 field buildings: identical to the earlier run (largest difference 0.0 m)
+- `almaty_pilot_discrepancy.csv`, `almaty_low_flag.csv`, `geoai_strata.csv`: identical
+- changed on purpose in this run: the field check (clear-match rule with the roof check,
+  ground-adjusted height from the point cloud ground only), the low shares that now leave
+  out footprints without a height, and the GeoAI score columns
+
+## All six cities
+
+- `product_low_heights.csv`: no building without a height in either product in any city,
+  so the grid fix in `src/cabh/grid.py` does not change the grid tables

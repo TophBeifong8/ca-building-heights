@@ -54,11 +54,13 @@ def buildings_to_cells(buildings, cells, prefix):
     pieces = gpd.overlay(b.reset_index(names="bid"), cells.reset_index()[["cell_id", "geometry"]],
                          how="intersection", keep_geom_type=True)
     pieces["a"] = pieces.area
-    pieces["ha"] = pieces["height"] * pieces["a"]
+    # buildings without a height count for area, but not for the mean height
+    pieces["a_h"] = pieces["a"].where(pieces["height"].notna(), 0.0)
+    pieces["ha"] = (pieces["height"] * pieces["a"]).fillna(0.0)
     g = pieces.groupby("cell_id")
     out = pd.DataFrame({
         f"{prefix}_area": g["a"].sum(),
         f"{prefix}_count": g["bid"].nunique(),
-        f"{prefix}_height": g["ha"].sum() / g["a"].sum(),
+        f"{prefix}_height": g["ha"].sum() / g["a_h"].sum().replace(0, np.nan),
     })
     return out

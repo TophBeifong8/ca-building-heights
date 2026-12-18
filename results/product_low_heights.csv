@@ -1,0 +1,13 @@
+product,city,n,no_height,under_1m,under_2m,area_under_2m,median_height
+gba,almaty,321765,0,0.018,0.060,0.034,4.132
+gba,astana,73310,0,0.071,0.188,0.081,3.721
+gba,tashkent,427258,0,0.017,0.069,0.040,5.148
+gba,bishkek,248255,0,0.025,0.148,0.071,3.118
+gba,dushanbe,142904,0,0.059,0.278,0.148,2.849
+gba,ashgabat,56645,0,0.020,0.103,0.041,3.921
+globfp,almaty,340133,0,0.000,0.017,0.005,7.609
+globfp,astana,74993,0,0.000,0.003,0.001,6.561
+globfp,tashkent,402464,0,0.006,0.016,0.004,6.861
+globfp,bishkek,260673,0,0.001,0.003,0.002,9.355
+globfp,dushanbe,139065,0,0.005,0.010,0.005,10.699
+globfp,ashgabat,47206,0,0.003,0.010,0.011,13.818

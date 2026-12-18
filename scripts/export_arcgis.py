@@ -115,7 +115,7 @@ fb = gpd.read_parquet(d / "interim" / "reference" / "almaty_field_buildings.parq
 t = pd.read_csv(d.parent / "results" / "almaty_field_check.csv").set_index("building")
 fb["h_field"] = fb["building"].map(t["field_height_m"]).round(1)
 fb["h_ref"] = fb["building"].map(t["ndsm_median"]).round(1)
-save(fb[["building", "h_field", "h_ref", "reliable", "gba_height", "globfp_height", "geometry"]]
+save(fb[["building", "h_field", "h_ref", "clear_match", "gba_height", "globfp_height", "geometry"]]
      .rename(columns={"gba_height": "h_gba", "globfp_height": "h_glob"}), "almaty_field_buildings")
 
 # 6. Almaty 3D scene: centre and southwest pilot areas, one layer per product.

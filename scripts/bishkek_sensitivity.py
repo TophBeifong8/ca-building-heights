@@ -41,7 +41,7 @@ for name in ["gba", "globfp"]:
     mean_h = (m["prod_height"] + m["ref_height"]) / 2
     m["confidence"] = ref.loc[m["ref_idx"], "confidence"].values
 
-    rows = by_class(m, m["ref_height"], "as in README: classes by reference height")
+    rows = by_class(m, m["ref_height"], "main: classes by reference height")
     rows += by_class(m, mean_h, "classes by mean of both heights")
     hi = m[m["confidence"] >= conf_cut]
     rows += by_class(hi, hi["ref_height"], "only high-confidence reference buildings")

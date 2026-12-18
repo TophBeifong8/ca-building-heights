@@ -1,9 +1,9 @@
 product,check,height_class,n,me,median
-gba,as in README: classes by reference height,all,11539,-2.25,-1.70
-gba,as in README: classes by reference height,<6 m,6306,-0.68,-0.74
-gba,as in README: classes by reference height,6-15 m,4527,-3.34,-3.29
-gba,as in README: classes by reference height,15-30 m,604,-7.73,-7.37
-gba,as in README: classes by reference height,>30 m,102,-17.94,-16.83
+gba,main: classes by reference height,all,11539,-2.25,-1.70
+gba,main: classes by reference height,<6 m,6306,-0.68,-0.74
+gba,main: classes by reference height,6-15 m,4527,-3.34,-3.29
+gba,main: classes by reference height,15-30 m,604,-7.73,-7.37
+gba,main: classes by reference height,>30 m,102,-17.94,-16.83
 gba,classes by mean of both heights,all,11539,-2.25,-1.70
 gba,classes by mean of both heights,<6 m,7774,-1.19,-1.12
 gba,classes by mean of both heights,6-15 m,3468,-3.82,-3.82
@@ -19,11 +19,11 @@ gba,"softer matching, IoU >= 0.3",<6 m,9938,-0.59,-0.63
 gba,"softer matching, IoU >= 0.3",6-15 m,5928,-3.29,-3.25
 gba,"softer matching, IoU >= 0.3",15-30 m,719,-7.88,-7.47
 gba,"softer matching, IoU >= 0.3",>30 m,126,-17.88,-16.87
-globfp,as in README: classes by reference height,all,11689,6.16,5.64
-globfp,as in README: classes by reference height,<6 m,6957,6.75,6.12
-globfp,as in README: classes by reference height,6-15 m,4298,5.32,4.64
-globfp,as in README: classes by reference height,15-30 m,417,5.49,4.54
-globfp,as in README: classes by reference height,>30 m,17,-8.27,-1.72
+globfp,main: classes by reference height,all,11689,6.16,5.64
+globfp,main: classes by reference height,<6 m,6957,6.75,6.12
+globfp,main: classes by reference height,6-15 m,4298,5.32,4.64
+globfp,main: classes by reference height,15-30 m,417,5.49,4.54
+globfp,main: classes by reference height,>30 m,17,-8.27,-1.72
 globfp,classes by mean of both heights,all,11689,6.16,5.64
 globfp,classes by mean of both heights,<6 m,1275,2.94,3.09
 globfp,classes by mean of both heights,6-15 m,9388,6.25,5.99

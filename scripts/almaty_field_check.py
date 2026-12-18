@@ -4,14 +4,18 @@ Corners are placed from the observer position, distance and compass azimuth.
 Each building gets the GlobalBuildingAtlas outline most of its corners fall on,
 and the nDSM median is read inside it as in almaty_benchmark.py.
 
-Field height (Figure S7) = vertical distance + 1.8 m instrument height.
-Ground-adjusted field height = observer elevation + 1.8 m + vertical distance
-- DTM at the corner. The DTM is from the same point cloud, so this one is not
-independent.
+Field height (Figure S7) = vertical distance + about 1.8 m device height.
+The table does not give the device height; 1.8 m is my estimate from Figure S7.
+Ground-adjusted field height = DTM at the observer + 1.8 m + vertical distance
+- DTM at the corner. Both ground values come from the point cloud, so the GNSS
+heights (a different height system) are not mixed in. Not independent either.
 
-"Reliable": median corner-to-outline distance <= 3 m, >= 75% of corners on the
-chosen outline, and the outline not shared with another field building.
-Geometry only, the height difference is not used.
+"Clear match": at least 75% of the corners are assigned to the same nearest
+outline, their median distance to it is <= 3 m, no other field building uses
+that outline, and the point cloud roof near the corners is within 5 m of the
+measured roof (so the outline is not a neighbouring taller or lower block).
+The last rule was added after building 15 turned out to sit next to a tower.
+The nDSM height inside the outline is not used.
 """
 
 import geopandas as gpd
@@ -101,7 +105,7 @@ fp["globfp_height"] = ov.sort_values("a").groupby("building").last()["height"]
 # per shot: ground at observer, roof near corner, ground at corner
 c = corners(decl)
 shots["cx"], shots["cy"] = c.geometry.x, c.geometry.y
-shots["roof_field"] = shots["obs_elev_m"] + INSTRUMENT_M + shots["vertical_dist_m"]
+shots["roof_field"] = shots["obs_elev_m"] + INSTRUMENT_M + shots["vertical_dist_m"]   # GNSS heights
 shots["pilot"] = [pilot_of(x, y) for x, y in zip(shots["cx"], shots["cy"])]
 for col in ["dtm_obs", "dsm_roof", "dtm_corner"]:
     shots[col] = np.nan
@@ -112,18 +116,19 @@ for name, s_ in shots.groupby("pilot"):
     shots.loc[s_.index, "dtm_corner"] = sample(f"{base}_dtm.tif", s_["cx"], s_["cy"])
 shots["ground_diff"] = shots["dtm_obs"] - shots["obs_elev_m"]
 shots["roof_diff"] = shots["dsm_roof"] - shots["roof_field"]
-shots["field_height_adj"] = shots["roof_field"] - shots["dtm_corner"]
+shots["field_height_adj"] = shots["dtm_obs"] + INSTRUMENT_M + shots["vertical_dist_m"] - shots["dtm_corner"]
 per_b = shots.groupby("building")[["ground_diff", "roof_diff", "field_height_adj"]].median()
 
 t = field.join(per_b).join(fp.drop(columns="geometry"))
 shared = t["outline_id"].duplicated(keep=False)
-t["reliable"] = (t["corner_dist_m"] <= 3) & (t["corners_on_outline"] >= 0.75) & ~shared
+t["clear_match"] = ((t["corner_dist_m"] <= 3) & (t["corners_on_outline"] >= 0.75) & ~shared
+                    & (t["roof_diff"].abs() <= 5))
 for col in ["ndsm_median", "ndsm_p90", "gba_height", "globfp_height"]:
     t[f"{col}_diff"] = t[col] - t["field_height_m"]
     t[f"{col}_diff_adj"] = t[col] - t["field_height_adj"]
 
 rows = []
-for subset, g in [("all 15", t), ("reliable", t[t["reliable"]])]:
+for subset, g in [("all 15", t), ("clear match", t[t["clear_match"]])]:
     for col in ["ndsm_median", "ndsm_p90", "gba_height", "globfp_height"]:
         for suf, ref in [("_diff", "field height"), ("_diff_adj", "ground-adjusted field height")]:
             dd = g[f"{col}{suf}"].dropna()
@@ -132,12 +137,12 @@ for subset, g in [("all 15", t), ("reliable", t[t["reliable"]])]:
 summary = pd.DataFrame(rows)
 pd.set_option("display.width", 200)
 print(t[["field_height_m", "field_height_adj", "ndsm_median", "corner_dist_m", "corners_on_outline",
-         "roof_diff", "reliable"]].round(1).to_string())
+         "roof_diff", "clear_match"]].round(1).to_string())
 print(summary.round(1).to_string(index=False))
 
 t.drop(columns="outline_id").round(2).to_csv(ROOT / "results" / "almaty_field_check.csv")
 summary.round(2).to_csv(ROOT / "results" / "almaty_field_check_summary.csv", index=False)
 out = d / "interim" / "reference"
 out.mkdir(parents=True, exist_ok=True)
-fp.join(t[["reliable"]]).to_crs(4326).to_parquet(out / "almaty_field_buildings.parquet")
+fp.join(t[["clear_match"]]).to_crs(4326).to_parquet(out / "almaty_field_buildings.parquet")
 c.join(shots[["corner"]]).to_crs(4326).to_parquet(out / "almaty_field_corners.parquet")

@@ -15,6 +15,7 @@ python scripts/make_city_boundaries.py
 python scripts/clip_globfp.py
 python scripts/clip_gba.py
 python scripts/prepare_bishkek_reference.py
+python scripts/product_low_heights.py
 
 # 3. Bishkek: building by building against WorldView-2
 python scripts/bishkek_benchmark.py
@@ -29,6 +30,8 @@ python scripts/plot_almaty_field_check.py
 python scripts/almaty_ground_filters.py
 python scripts/almaty_benchmark.py
 python scripts/almaty_low_flag.py
+python scripts/almaty_buffer_check.py
+python scripts/almaty_outline_merge.py
 python scripts/plot_almaty_bland_altman.py
 
 # 5. 100 m grid, six cities

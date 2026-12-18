@@ -14,27 +14,47 @@ root = d.parent
 figs = root / "results" / "figures"
 t = pd.read_csv(root / "results" / "almaty_field_check.csv", index_col="building")
 
-# 1. scatter: estimates against the published field height
-fig, ax = plt.subplots(figsize=(5.8, 5.4), constrained_layout=True)
+# 1a. scatter: point cloud height against the field height (the main check)
+# left: all buildings, right: zoom on the 10-50 m buildings, where most of them are
+OFFSET = {15: (-14, 0), 8: (-12, 0), 9: (-4, 7)}      # label positions, default: to the right
+fig, axes = plt.subplots(1, 2, figsize=(10, 5.6), constrained_layout=True)
+for ax, lim in zip(axes, [110, 50]):
+    ax.plot([0, lim], [0, lim], color="black", lw=0.8)
+    for ok, face, label in [(True, "#2b6a8f", "clear outline match"), (False, "none", "ambiguous match")]:
+        g = t[t["clear_match"] == ok]
+        ax.scatter(g["field_height_m"], g["ndsm_median"], s=40, facecolors=face, edgecolors="#2b6a8f", label=label)
+    for b, r in t.iterrows():
+        if r["field_height_m"] <= lim and (lim == 50 or r["field_height_m"] > 50):
+            ax.annotate(str(b), (r["field_height_m"], r["ndsm_median"]), xytext=OFFSET.get(b, (6, -3)),
+                        textcoords="offset points", fontsize=8, color="#2b6a8f")
+    ax.set_xlim(0, lim)
+    ax.set_ylim(0, lim)
+    ax.set_aspect("equal")
+    ax.set_xlabel("field height (Amey et al. 2021), m")
+axes[0].set_ylabel("Pléiades 2017 point cloud height (median), m")
+axes[0].set_title("all 15 buildings", fontsize=10)
+axes[1].set_title("zoom: buildings up to 50 m", fontsize=10)
+axes[0].legend(frameon=False, loc="upper left", fontsize=8)
+fig.suptitle("Almaty: point cloud height against 15 buildings measured in the field", fontsize=11)
+fig.savefig(figs / "almaty_field_check.png", dpi=200)
+
+# 1b. the two products on the same buildings (for the appendix)
+fig, ax = plt.subplots(figsize=(5.6, 5.4), constrained_layout=True)
 ax.plot([0, 110], [0, 110], color="black", lw=0.8)
-for col, label, color, m in [("ndsm_median", "Pléiades 2017 nDSM (median)", "#2b6a8f", "o"),
-                             ("gba_height", "GlobalBuildingAtlas", "#b3541e", "s"),
+for col, label, color, m in [("gba_height", "GlobalBuildingAtlas", "#b3541e", "s"),
                              ("globfp_height", "3D-GloBFP", "#6b8e3a", "^")]:
     for ok, face in [(True, color), (False, "none")]:
-        g = t[t["reliable"] == ok]
+        g = t[t["clear_match"] == ok]
         ax.scatter(g["field_height_m"], g[col], marker=m, s=38, facecolors=face, edgecolors=color,
                    label=label if ok else None)
-for b, r in t.iterrows():
-    ax.annotate(str(b), (r["field_height_m"], r["ndsm_median"]), xytext=(4, -3),
-                textcoords="offset points", fontsize=7, color="#2b6a8f")
 ax.set_xlim(0, 110)
 ax.set_ylim(0, 110)
 ax.set_aspect("equal")
 ax.set_xlabel("field height (Amey et al. 2021), m")
-ax.set_ylabel("estimated height, m")
-ax.set_title("Almaty, 15 buildings measured in the field\nfilled: reliable match, open: ambiguous", fontsize=10)
+ax.set_ylabel("product height, m")
+ax.set_title("Products on the 15 field buildings\nfilled: clear outline match, open: ambiguous", fontsize=10)
 ax.legend(frameon=False, loc="upper left", fontsize=8)
-fig.savefig(figs / "almaty_field_check.png", dpi=200)
+fig.savefig(figs / "almaty_field_check_products.png", dpi=200)
 
 # 2. map: one panel per building, nDSM with outline, corners and observer
 fb = gpd.read_parquet(d / "interim" / "reference" / "almaty_field_buildings.parquet").to_crs(32643)
@@ -57,9 +77,9 @@ for ax, (b, r) in zip(axes.ravel(), fb.iterrows()):
     gpd.GeoSeries([r.geometry]).boundary.plot(ax=ax, color="#b3541e", lw=1.2)
     ax.scatter(pts.geometry.x, pts.geometry.y, s=14, color="#2b6a8f", zorder=3)
     ax.scatter(obs.loc[b, "obs_utm_x"], obs.loc[b, "obs_utm_y"], marker="*", s=60, color="#d4a017", zorder=3)
-    tag = "reliable" if r["reliable"] else "ambiguous"
+    tag = "clear match" if r["clear_match"] else "ambiguous"
     ax.set_title(f"{b}: {t.loc[b, 'field_height_m']:.0f} m in field, nDSM {t.loc[b, 'ndsm_median']:.0f} m\n{tag}",
-                 fontsize=8, color="black" if r["reliable"] else "#b3541e")
+                 fontsize=8, color="black" if r["clear_match"] else "#b3541e")
     ax.set_xlim(box[0], box[2])
     ax.set_ylim(box[1], box[3])
     ax.set_axis_off()

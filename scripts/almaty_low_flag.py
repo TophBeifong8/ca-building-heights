@@ -43,8 +43,8 @@ for dx in range(-4, 5, 2):
             moved["geometry"] = g.translate(dx, dy)
             hs.append(footprint_heights(moved, pc_dir / f"{pilot}_ndsm.tif", th["footprint_inner_buffer_m"],
                                         th["min_valid_pixels"])["ndsm_median"])
-        h = pd.concat(hs)
-        shift.append({"dx": dx, "dy": dy, "median_height": h.median(), "low_share": (h < 2).mean()})
+        h = pd.concat(hs).dropna()
+        shift.append({"dx": dx, "dy": dy, "n": len(h), "median_height": h.median(), "low_share": (h < 2).mean()})
 shift = pd.DataFrame(shift)
 shift.to_csv(res / "almaty_outline_shift.csv", index=False, float_format="%.3f")
 print(shift.sort_values("low_share").head(5).round(3).to_string(index=False))

@@ -1,17 +1,17 @@
 filter,check,n,value
-CSF,"large buildings with nDSM < 2 m, centre",643,0.113
+CSF,"large buildings with nDSM < 2 m, centre",643,0.114
 CSF,"large buildings with nDSM < 2 m, southwest",758,0.113
 CSF,"large buildings with nDSM < 2 m, north",406,0.089
 CSF,"large buildings with nDSM < 2 m, all areas",1807,0.108
 CSF,"field buildings, median difference, all 15",15,-2.950
 CSF,"field buildings, MAE, all 15",15,6.626
-CSF,"field buildings, median difference, reliable",7,-2.890
-CSF,"field buildings, MAE, reliable",7,5.293
-SMRF,"large buildings with nDSM < 2 m, centre",643,0.486
+CSF,"field buildings, median difference, clear match",6,-3.760
+CSF,"field buildings, MAE, clear match",6,5.477
+SMRF,"large buildings with nDSM < 2 m, centre",643,0.488
 SMRF,"large buildings with nDSM < 2 m, southwest",758,0.567
 SMRF,"large buildings with nDSM < 2 m, north",406,0.635
-SMRF,"large buildings with nDSM < 2 m, all areas",1807,0.553
+SMRF,"large buildings with nDSM < 2 m, all areas",1807,0.555
 SMRF,"field buildings, median difference, all 15",15,-14.060
 SMRF,"field buildings, MAE, all 15",15,14.310
-SMRF,"field buildings, median difference, reliable",7,-12.410
-SMRF,"field buildings, MAE, reliable",7,11.647
+SMRF,"field buildings, median difference, clear match",6,-11.285
+SMRF,"field buildings, MAE, clear match",6,11.187

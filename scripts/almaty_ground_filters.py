@@ -3,8 +3,9 @@
 Needs both runs of almaty_pilot_ndsm.py (default and --ground smrf) and
 almaty_field_check.py. Two checks:
 1. Large buildings (GlobalBuildingAtlas outline >= 300 m2) that get an nDSM
-   median under 2 m. Such a building is certainly there, so this is a roof
-   taken as ground. Does not use the field data.
+   median under 2 m. Most of these are probably roofs taken as ground, but a
+   wrong outline, a building that was not there in 2017 or a yard inside the
+   outline can also do it. Does not use the field data.
 2. nDSM median against the 15 field heights.
 """
 import geopandas as gpd
@@ -32,17 +33,19 @@ for tag, name in [("", "CSF"), ("smrf_", "SMRF")]:
                               th["min_valid_pixels"])
         h["pilot"] = pilot
         big.append(h)
+        v = h["ndsm_median"].dropna()
         rows.append({"filter": name, "check": f"large buildings with nDSM < 2 m, {pilot}",
-                     "n": int(h["ndsm_median"].notna().sum()), "value": (h["ndsm_median"] < 2).mean()})
+                     "n": len(v), "value": (v < 2).mean()})
     big = pd.concat(big)
+    v = big["ndsm_median"].dropna()
     rows.append({"filter": name, "check": "large buildings with nDSM < 2 m, all areas",
-                 "n": int(big["ndsm_median"].notna().sum()), "value": (big["ndsm_median"] < 2).mean()})
+                 "n": len(v), "value": (v < 2).mean()})
 
     hf = pd.concat([footprint_heights(g, pc_dir / f"{pilot}_{tag}ndsm.tif", th["footprint_inner_buffer_m"],
                                       th["min_valid_pixels"]) for pilot, g in fb.groupby("pilot")])
     diff = hf["ndsm_median"] - field.loc[hf.index, "field_height_m"]
-    rel = field.loc[hf.index, "reliable"].astype(bool)
-    for subset, dd in [("all 15", diff), ("reliable", diff[rel])]:
+    rel = field.loc[hf.index, "clear_match"].astype(bool)
+    for subset, dd in [("all 15", diff), ("clear match", diff[rel])]:
         rows.append({"filter": name, "check": f"field buildings, median difference, {subset}",
                      "n": int(dd.notna().sum()), "value": dd.median()})
         rows.append({"filter": name, "check": f"field buildings, MAE, {subset}",
