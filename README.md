@@ -59,7 +59,7 @@ The ground-adjusted height takes the slope between the observer and the building
 
 A building has a clear outline match when at least 75% of its corners go to the same nearest outline, their median distance to it is at most 3 m, and no other field building uses that outline. This is geometry only. It says that the field building and the outline can be linked, not that the height is right, and I wrote the rule after a first look at the data.
 
-As an extra check I also flag buildings where the point cloud roof next to the corners (measured from the point cloud ground at the observer) is more than 5 m off the measured roof. The flag is raised for 5 buildings (7, 11, 12, 13 and 15), but only building 15 is among the 7 with a clear outline match: its outline takes in part of a tower next to it. Because this flag uses the point cloud itself, I keep it out of the main table. Without building 15 the 6 remaining buildings give a median of −3.8 m and an MAE of 5.5 m, and the 90th percentile looks better (MAE 2.9 m), partly just because the worst roof was taken out.
+As an extra check I also flag buildings where the point cloud roof next to the corners (measured from the point cloud ground at the observer) is more than 5 m off the measured roof. The flag is raised for 5 buildings (7, 11, 12, 13 and 15), but only building 15 is among the 7 with a clear outline match: it is a low podium around two towers, and its measured corners are a few metres from one of them. Because this flag uses the point cloud itself, I keep it out of the main table. Without building 15 the 6 remaining buildings give a median of −3.8 m and an MAE of 5.5 m, and the 90th percentile looks better (MAE 2.9 m), partly just because the worst roof was taken out.
 
 The median difference is about −3 m, but single buildings are much further off: the MAE is 6.6 m for all 15 and 5.3 m for the 7 with a clear match. Building 4, for example, gets 4 m against 18 m. Amey et al. (2021) also found Pléiades heights too low for most of these buildings. If the −3 m holds for all buildings, the Almaty differences in the tables below are about 3 m more negative: GlobalBuildingAtlas a bit lower still, 3D-GloBFP a bit less high. With 15 buildings I can't show that it holds.
 
@@ -152,13 +152,9 @@ In the three models that work, footprint area matters most. Large footprints are
 - There are few buildings over 30 m: 79–126 per product in Almaty, 102 for GlobalBuildingAtlas in Bishkek, and only 17 for 3D-GloBFP in Bishkek.
 - The GeoAI part shows what the differences go together with, not what causes them.
 
-## Status
-
-Work in progress (December 2026 – January 2027).
-
 ## Data
 
-Raw data is not stored here. Some of it can't be shared again (GlobalBuildingAtlas heights are CC BY-NC 4.0), and the files are big. The scripts in `scripts/` download everything from the original sources. See `DATA.md` for the list and licences.
+Raw data is not stored here. The files are big and come under different licences. The scripts in `scripts/` download everything from the original sources. See `DATA.md` for the list and licences.
 
 ## How to run
 
