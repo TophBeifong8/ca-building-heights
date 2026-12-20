@@ -14,6 +14,8 @@ Things to keep in mind:
 - The x/y in Table S5 is where the person stood (GNSS point, UTM 43N), not the building itself.
   The corner can be placed with the horizontal distance and azimuth, but the azimuth comes from
   the device's compass, so it is probably magnetic, not true north (about 5° apart in Almaty).
-- Field height = vertical distance + height of the device above the ground. The device height
-  is not given in the table; comparing with Figure S7 it is about 1.5-2 m.
+- The field heights in `almaty_field_heights_amey2021.csv` are copied from Figure S7, not computed by me.
+  They equal the vertical distance in Table S5 plus about 1.8 m (1.82 m on average), which must be the
+  height of the device above the ground. The authors don't give this number, so 1.8 m is my estimate.
+  I only need it for the extra checks that start from the single shots (ground-adjusted height, roof check).
 - The table gives no error for the field heights. This is a small check set, not a full reference.

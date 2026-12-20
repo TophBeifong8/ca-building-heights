@@ -47,7 +47,9 @@ Building height is surface minus ground, so the ground has to be right. I used t
 
 #### Field check
 
-Amey et al. (2021) measured 15 buildings with a laser range finder. Their table gives the vertical distance from the device to the roof, but not the height of the device itself. Comparing the table with their Figure S7, it is about 1.8 m, so I use vertical distance + 1.8 m. I rebuild the corners from the observer position, distance and compass direction, assign each corner to the nearest GlobalBuildingAtlas outline, and take the point cloud height inside that outline.
+Amey et al. (2021) measured 15 buildings with a laser range finder. I take the field height of each building as given in their Figure S7. Their Table S5 also lists every shot: where the observer stood, the distance and compass direction to the corner, and the vertical distance to the roof. From these I rebuild the corners, assign each corner to the nearest GlobalBuildingAtlas outline, and take the point cloud height inside that outline. So the field check also goes through GlobalBuildingAtlas outlines.
+
+The compass directions are probably magnetic. The magnetic declination in Almaty is about 5° east, so I turn them by 5°. An earlier version of the script tried 0° and 5° and kept the one that put the corners closer to the outlines, which was also 5°. With 0° the corners are 2.4 m from the nearest outline instead of 1.1 m (median), several buildings get the wrong outline, and all 15 give a median of −4.6 m and an MAE of 11.3 m. Only 5 buildings then have a clear outline match (median −2.9 m, MAE 3.7 m). Details: `results/almaty_field_check_declination.csv`.
 
 | Point cloud minus field, m | all 15 | 7 with a clear outline match |
 |---|---|---|
@@ -55,7 +57,7 @@ Amey et al. (2021) measured 15 buildings with a laser range finder. Their table 
 | median nDSM vs ground-adjusted field height | median −3.2, MAE 4.8 | median −3.2, MAE 4.6 |
 | 90th percentile vs field height | median −1.6, MAE 5.6 | median −1.6, MAE 4.7 |
 
-The ground-adjusted height takes the slope between the observer and the building into account. Both ground values (at the observer and at the corner) come from the point cloud, so it is not independent of it.
+The ground-adjusted height takes the slope between the observer and the building into account. It starts from the single shots, so it needs the height of the device above the ground, which the authors don't give. The Figure S7 heights are the vertical distance plus about 1.8 m (1.5–2.3 m per building), so I use 1.8 m. The roof check below uses it too, but the main field heights don't depend on it. Both ground values (at the observer and at the corner) come from the point cloud, so it is not independent of it.
 
 A building has a clear outline match when at least 75% of its corners go to the same nearest outline, their median distance to it is at most 3 m, and no other field building uses that outline. This is geometry only. It says that the field building and the outline can be linked, not that the height is right, and I wrote the rule after a first look at the data.
 
@@ -82,7 +84,7 @@ So the point cloud often gives no usable height for small footprints. Missing sm
 
 In Bishkek about 41% of the 27,973 reference buildings could be matched one-to-one with each product (footprint overlap IoU ≥ 0.5, after removing a ~3 m shift between the outlines). Only matched buildings are compared, and these are mostly simpler, stand-alone buildings.
 
-In Almaty there are no reference outlines, so the point cloud height is read inside each product's own outline.
+In Almaty there are no reference outlines, so the point cloud height is read inside each product's own outline. This makes the Almaty comparison not fully independent of the products' geometry.
 
 | Height class | GBA, Bishkek | GBA, Almaty | 3D-GloBFP, Bishkek | 3D-GloBFP, Almaty |
 |---|---|---|---|---|
@@ -127,7 +129,7 @@ I use only cells where both building-level products see about the same amount of
 ![Six cities, GBA vs 3D-GloBFP](results/figures/map_grid_gba_minus_globfp.png)
 ![Bishkek grid vs reference](results/figures/map_bishkek_vs_reference.png)
 
-Maps for the other two pairs: `map_grid_gba_minus_ghs.png`, `map_grid_globfp_minus_ghs.png`.
+Maps for the other two pairs: `map_grid_gba_minus_ghs.png`, `map_grid_globfp_minus_ghs.png`. Medians of all three products per city: `grid_medians_by_city.png`.
 
 ### 4. What goes together with the difference?
 
@@ -146,7 +148,8 @@ In the three models that work, footprint area matters most. Large footprints are
 - The two references are from different years (2017, 2019) and made in different ways, so I don't rank the cities against each other.
 - I did not remove buildings that were built or torn down between the reference date and the product dates (2017 vs 2019–2020 in Almaty). New buildings can add to the differences.
 - Almaty covers three 2×2 km pilot areas (12 km²), not the whole city.
-- The Almaty reference is about 3 m lower than the field heights (with a much wider spread for single buildings), often gives no usable height for small footprints, and the ground filter was chosen with the same field buildings.
+- The Almaty reference is about 3 m lower than the field heights (with a much wider spread for single buildings) and often gives no usable height for small footprints.
+- Some choices in the Almaty field check were made after looking at the data: the ground filter, the outline matching rule and, in an earlier version, the compass declination.
 - In Bishkek the low-rise heights were never checked in the field (the field buildings are 16–57 m), and the reference outlines come from a neural network.
 - Only about 41% of the Bishkek reference buildings could be matched, so joined and complex buildings are mostly left out.
 - There are few buildings over 30 m: 79–126 per product in Almaty, 102 for GlobalBuildingAtlas in Bishkek, and only 17 for 3D-GloBFP in Bishkek.

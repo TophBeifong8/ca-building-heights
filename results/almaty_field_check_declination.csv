@@ -1,0 +1,7 @@
+declination_deg,subset,n,median,mae,median_corner_dist_m,buildings
+5.0,all 15,15,-2.95,6.63,1.14,1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+5.0,geometry clear,7,-2.89,5.29,1.14,1 2 4 9 10 14 15
+5.0,geometry clear and roof consistent (check),6,-3.76,5.48,1.14,1 2 4 9 10 14
+0.0,all 15,15,-4.63,11.31,2.39,1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+0.0,geometry clear,5,-2.89,3.69,2.39,1 2 9 10 14
+0.0,geometry clear and roof consistent (check),5,-2.89,3.69,2.39,1 2 9 10 14

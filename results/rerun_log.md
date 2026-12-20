@@ -27,3 +27,9 @@ the scripts were run as in `run_all.sh`.
 
 - `product_low_heights.csv`: no building without a height in either product in any city,
   so the grid fix in `src/cabh/grid.py` does not change the grid tables
+
+## Field check, 20 December 2026
+
+`almaty_field_check.py` with a fixed compass declination of 5° instead of choosing 0° or 5° by
+the data. The earlier run had also used 5°, so `almaty_field_check.csv` and
+`almaty_field_check_summary.csv` are identical. New: `almaty_field_check_declination.csv` (5° and 0°).

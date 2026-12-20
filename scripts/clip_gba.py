@@ -1,7 +1,7 @@
 """Cut GlobalBuildingAtlas buildings to each city and attach their heights.
 
 GBA ships outlines and heights separately:
-- outlines: Polygon/ (Google, CLSM or their own) and ODbLPolygon/ (OpenStreetMap)
+- outlines: Polygon/ (Google, CLSM or their own) and ODbLPolygon/ (OpenStreetMap and Microsoft)
 - heights: LoD1/*.json, a dictionary  source + id + region -> {height, var}
 Files are in EPSG:3857 (see their README).
 """
