@@ -9,6 +9,7 @@
 - Amey, R., Watson, C. S., Elliott, J., & Walker, R. (2021). Almaty city, Kazakhstan, 2017, derived from Pleiades tristereo imagery (30 July 2017). Distributed by OpenTopography, dataset OTDS.022021.32643.3. https://doi.org/10.5069/G9H41PMP
 - Watson, C. S., Elliott, J. R., Amey, R. M. J., & Abdrakhmatov, K. E. (2022). Analyzing satellite-derived 3D building inventories and quantifying urban growth towards active faults: a case study of Bishkek, Kyrgyzstan. *Remote Sensing*, 14(22), 5790. https://doi.org/10.3390/rs14225790 (data: https://doi.org/10.5281/zenodo.6619130)
 - Amey, R. M. J., Elliott, J. R., Hussain, E., Walker, R., Pagani, M., Silva, V., Abdrakhmatov, K. E., & Watson, C. S. (2021). Significant seismic risk potential from buried faults beneath Almaty City, Kazakhstan, revealed from high-resolution satellite DEMs. *Earth and Space Science*, 8(9), e2021EA001664. https://doi.org/10.1029/2021EA001664 (field heights of 15 buildings, Supporting Information Table S5 and Figure S7)
+- European Space Agency. Copernicus DEM, GLO-30 (30 m global digital elevation model). https://doi.org/10.5270/ESA-c5d3d65 (used only for terrain slope)
 
 ## Methods
 
