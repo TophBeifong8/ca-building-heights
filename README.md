@@ -2,7 +2,7 @@
 
 Gaukhar Tashibayeva
 
-There are now several global maps of building height. Their authors test them mostly in other parts of the world, and I found no study that checks them against independent building heights in Central Asia. So I took three of them and checked them in six cities: Almaty, Astana, Tashkent, Bishkek, Dushanbe and Ashgabat.
+There are now several global maps of building height. Their authors test them mostly in other parts of the world, and as of December 2026 I did not find a published check of these products against independent building heights in Central Asian cities. So I took three of them and compared them in six cities: Almaty, Astana, Tashkent, Bishkek, Dushanbe and Ashgabat. Only two of them, Almaty and Bishkek, have independent building heights to check against.
 
 The three products:
 
