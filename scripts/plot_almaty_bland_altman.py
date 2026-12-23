@@ -22,6 +22,10 @@ for ax, (key, title) in zip(axes, names.items()):
     ax.set_title(f"{title}  (n = {len(m):,})", fontsize=11)
     ax.set_xlabel("mean of product and reference height, m")
     ax.text(79, bias + 2, f"bias {bias:+.1f} m", ha="right", color="#b3541e", fontsize=9)
+    ax.text(79, bias + 1.96 * sd + 2, "±1.96 SD (spread only)", ha="right", color="#b3541e", fontsize=8)
+    outside = (~(mean.between(0, 80) & diff.between(-60, 50))).sum()
+    if outside:
+        ax.text(79, -60 + 4, f"{outside} buildings outside the plot", ha="right", fontsize=8)
     ax.set_xlim(0, 80)
     ax.set_ylim(-60, 50)
 axes[0].set_ylabel("product minus reference, m")
