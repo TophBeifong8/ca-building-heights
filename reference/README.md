@@ -18,4 +18,5 @@ Things to keep in mind:
   They equal the vertical distance in Table S5 plus about 1.8 m (1.82 m on average), which must be the
   height of the device above the ground. The authors don't give this number, so 1.8 m is my estimate.
   I only need it for the extra checks that start from the single shots (ground-adjusted height, roof check).
+- Building 4, SE corner repeat: Table S5 gives a horizontal distance of 74 m, but 85.7 m slope and 17.1 m vertical give 84 m, close to the first shot at this corner (84.2 m). I use 84.0.
 - The table gives no error for the field heights. This is a small check set, not a full reference.

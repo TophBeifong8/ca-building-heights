@@ -54,7 +54,7 @@ The compass directions are probably magnetic. The magnetic declination in Almaty
 | Point cloud minus field, m | all 15 | 7 with a clear outline match |
 |---|---|---|
 | median nDSM (used below) vs field height | median −2.9, MAE 6.6 | median −2.9, MAE 5.3 |
-| median nDSM vs ground-adjusted field height | median −3.2, MAE 4.8 | median −3.2, MAE 4.6 |
+| median nDSM vs ground-adjusted field height | median −3.2, MAE 4.6 | median −3.2, MAE 4.1 |
 | 90th percentile vs field height | median −1.6, MAE 5.6 | median −1.6, MAE 4.7 |
 
 The ground-adjusted height takes the slope between the observer and the building into account. It starts from the single shots, so it needs the height of the device above the ground, which the authors don't give. The Figure S7 heights are the vertical distance plus about 1.8 m (1.5–2.3 m per building), so I use 1.8 m. The roof check below uses it too, but the main field heights don't depend on it. Both ground values (at the observer and at the corner) come from the point cloud, so it is not independent of it.

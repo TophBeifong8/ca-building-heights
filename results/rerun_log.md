@@ -33,3 +33,8 @@ the scripts were run as in `run_all.sh`.
 `almaty_field_check.py` with a fixed compass declination of 5° instead of choosing 0° or 5° by
 the data. The earlier run had also used 5°, so `almaty_field_check.csv` and
 `almaty_field_check_summary.csv` are identical. New: `almaty_field_check_declination.csv` (5° and 0°).
+
+## Field check, 23 December 2026
+
+Building 4, SE corner repeat: 84.0 m instead of 74 m. Same outlines as before. Only the ground-adjusted
+height of building 4 changed (16.0 to 12.6 m), and so did the ground-adjusted rows in `almaty_field_check_summary.csv`.

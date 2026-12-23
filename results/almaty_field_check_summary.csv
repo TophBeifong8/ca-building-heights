@@ -1,25 +1,25 @@
 subset,estimate,against,n,median,mean,mae
 all 15,ndsm_median,field height,15,-2.95,-5.91,6.63
-all 15,ndsm_median,ground-adjusted field height,15,-3.18,-4.02,4.78
+all 15,ndsm_median,ground-adjusted field height,15,-3.18,-3.8,4.55
 all 15,ndsm_p90,field height,15,-1.62,-2.78,5.6
-all 15,ndsm_p90,ground-adjusted field height,15,-1.29,-0.89,3.76
+all 15,ndsm_p90,ground-adjusted field height,15,-1.04,-0.67,3.54
 all 15,gba_height,field height,15,-11.84,-15.71,19.14
-all 15,gba_height,ground-adjusted field height,15,-8.52,-13.83,17.14
+all 15,gba_height,ground-adjusted field height,15,-8.52,-13.6,16.92
 all 15,globfp_height,field height,15,5.96,6.07,17.29
-all 15,globfp_height,ground-adjusted field height,15,11.23,7.95,18.56
+all 15,globfp_height,ground-adjusted field height,15,11.23,8.17,18.33
 geometry clear,ndsm_median,field height,7,-2.89,-4.1,5.29
-geometry clear,ndsm_median,ground-adjusted field height,7,-3.18,-2.94,4.56
+geometry clear,ndsm_median,ground-adjusted field height,7,-3.18,-2.47,4.08
 geometry clear,ndsm_p90,field height,7,-1.62,0.21,4.72
-geometry clear,ndsm_p90,ground-adjusted field height,7,-1.0,1.36,3.79
+geometry clear,ndsm_p90,ground-adjusted field height,7,-1.0,1.84,3.32
 geometry clear,gba_height,field height,7,-6.81,-5.79,12.87
-geometry clear,gba_height,ground-adjusted field height,7,-6.18,-4.64,11.74
+geometry clear,gba_height,ground-adjusted field height,7,-4.33,-4.16,11.26
 geometry clear,globfp_height,field height,7,5.96,11.43,14.5
-geometry clear,globfp_height,ground-adjusted field height,7,8.44,12.58,14.93
+geometry clear,globfp_height,ground-adjusted field height,7,8.44,13.06,14.45
 geometry clear and roof consistent (check),ndsm_median,field height,6,-3.76,-5.48,5.48
-geometry clear and roof consistent (check),ndsm_median,ground-adjusted field height,6,-3.25,-4.14,4.61
+geometry clear and roof consistent (check),ndsm_median,ground-adjusted field height,6,-3.25,-3.59,4.05
 geometry clear and roof consistent (check),ndsm_p90,field height,6,-2.24,-2.37,2.9
-geometry clear and roof consistent (check),ndsm_p90,ground-adjusted field height,6,-1.2,-1.03,1.8
+geometry clear and roof consistent (check),ndsm_p90,ground-adjusted field height,6,-1.02,-0.48,1.25
 geometry clear and roof consistent (check),gba_height,field height,6,-7.77,-10.89,10.89
-geometry clear and roof consistent (check),gba_height,ground-adjusted field height,6,-6.8,-9.55,9.55
+geometry clear and roof consistent (check),gba_height,ground-adjusted field height,6,-5.87,-9.0,9.0
 geometry clear and roof consistent (check),globfp_height,field height,6,5.65,5.08,8.67
-geometry clear and roof consistent (check),globfp_height,ground-adjusted field height,6,7.54,6.42,9.16
+geometry clear and roof consistent (check),globfp_height,ground-adjusted field height,6,7.54,6.97,8.6
